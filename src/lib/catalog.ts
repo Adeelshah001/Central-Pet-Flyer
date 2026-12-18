@@ -24,6 +24,7 @@ interface RawDriveProduct {
   sizeOrSpec?: string;
   highlights?: string[];
   driveFileId?: string;
+  filename?: string;
 }
 
 export function getMasterCatalog(): CatalogProduct[] {
@@ -37,6 +38,7 @@ export function getMasterCatalog(): CatalogProduct[] {
     salePrice: d.salePrice ? Number(d.salePrice) : undefined,
     sizeOrSpec: d.sizeOrSpec || "",
     highlights: d.highlights || [],
+    imageUrl: d.filename ? `/assets/drive-posters/${d.filename}` : undefined,
     available: true,
   }));
 
