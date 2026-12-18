@@ -20,7 +20,7 @@ function ProductImage({ item, className }: { item: FlyerItem; className: string 
       <img
         src={item.imageUrl}
         alt={item.title}
-        className={`${className} object-contain`}
+        className={`${className} object-contain mix-blend-multiply`}
       />
     );
   }

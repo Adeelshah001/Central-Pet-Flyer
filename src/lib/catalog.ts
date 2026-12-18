@@ -38,7 +38,7 @@ export function getMasterCatalog(): CatalogProduct[] {
     salePrice: d.salePrice ? Number(d.salePrice) : undefined,
     sizeOrSpec: d.sizeOrSpec || "",
     highlights: d.highlights || [],
-    imageUrl: d.filename ? `/assets/drive-posters/${d.filename}` : undefined,
+    imageUrl: `/assets/products/drive-${d.id}.png`,
     available: true,
   }));
 
@@ -59,7 +59,7 @@ export function getMasterCatalog(): CatalogProduct[] {
       regularPrice: reg,
       salePrice: sale,
       sizeOrSpec: s.variantTitle || "",
-      imageUrl: s.imageUrl || "",
+      imageUrl: s.imageUrl || `/assets/products/${s.id}.png`,
       available: s.available !== false,
     };
   });

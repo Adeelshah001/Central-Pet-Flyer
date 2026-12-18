@@ -1360,7 +1360,7 @@ export default function FlyerBuilder({
                           }
                           className={`p-3 rounded-xl border-2 text-left cursor-pointer ${
                             active
-                              ? "border-[#1565C0] bg-sky-50/70 dark:bg-sky-950/40"
+                              ? "border-[#1565C0] bg-sky-50 text-slate-900 dark:bg-blue-950/80 dark:text-white"
                               : "border-slate-200 dark:border-slate-700"
                           }`}
                         >
@@ -1372,7 +1372,9 @@ export default function FlyerBuilder({
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-500 mt-0.5">{tpl.rangeLabel}</div>
+                          <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                            <span dir="ltr">{tpl.rangeLabel}</span>
+                          </div>
                         </button>
                       );
                     })}
