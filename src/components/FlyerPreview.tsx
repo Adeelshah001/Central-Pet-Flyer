@@ -95,7 +95,13 @@ function PriceBlock({
   );
 }
 
-function CircularSavingsFlag({ item }: { item: FlyerItem }) {
+function CircularSavingsFlag({
+  item,
+  compact = false,
+}: {
+  item: FlyerItem;
+  compact?: boolean;
+}) {
   const { hasDiscount, savings, percentOff } = calcItemPricing(
     item.regularPrice,
     item.salePrice
@@ -104,7 +110,13 @@ function CircularSavingsFlag({ item }: { item: FlyerItem }) {
   const label =
     savings >= 25 ? `SAVE $${Math.round(savings)}` : `${percentOff}% OFF`;
   return (
-    <div className="absolute top-0 right-0 bg-[#C62828] text-white font-black text-[11px] uppercase px-2.5 py-1 rounded-bl-xl shadow-sm tracking-tight">
+    <div
+      className={`shrink-0 bg-[#C62828] text-white font-black uppercase rounded-bl-xl shadow-sm tracking-tight leading-none ${
+        compact
+          ? "-mt-2 -mr-2 text-[10px] px-2 py-1"
+          : "-mt-2.5 -mr-2.5 text-[11px] px-2.5 py-1"
+      }`}
+    >
       {label}
     </div>
   );
@@ -120,29 +132,31 @@ function CircularHeroCard({
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
   return (
     <div
-      className={`flyer-card-avoid-break relative bg-white rounded-xl border border-slate-300 overflow-hidden p-3 flex flex-col justify-between shadow-sm ${
+      className={`flyer-card-avoid-break bg-white rounded-xl border border-slate-300 overflow-hidden p-2.5 flex flex-col justify-between shadow-sm ${
         tall ? "h-full" : ""
       }`}
     >
-      <CircularSavingsFlag item={item} />
-      <div className="pr-16">
-        <div className="text-[11px] font-black uppercase tracking-wide text-[#0D47A1] truncate">
-          {item.brand}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[11px] font-black uppercase tracking-wide text-[#0D47A1] truncate">
+            {item.brand}
+          </div>
+          <h3 className="text-sm font-black text-[#111827] leading-tight line-clamp-2 mt-0.5">
+            {item.title}
+          </h3>
         </div>
-        <h3 className="text-sm font-black text-[#111827] leading-tight line-clamp-2 mt-0.5">
-          {item.title}
-        </h3>
+        <CircularSavingsFlag item={item} />
       </div>
 
-      <div className={`grid grid-cols-12 gap-2 items-center my-2 ${tall ? "flex-1" : ""}`}>
-        <div className="col-span-6 flex flex-col justify-center">
+      <div className={`grid grid-cols-12 gap-1.5 items-center mt-1.5 ${tall ? "flex-1" : ""}`}>
+        <div className="col-span-5 flex flex-col justify-center">
           {item.sizeOrSpec && (
             <div className="text-[10px] font-bold text-slate-600 mb-1 line-clamp-2">
               • {item.sizeOrSpec}
             </div>
           )}
           {item.highlights && item.highlights.length > 0 && (
-            <ul className="text-[10px] text-slate-600 space-y-0.5 mb-1.5 list-disc pl-3.5">
+            <ul className="text-[10px] text-slate-600 space-y-0.5 mb-1 list-disc pl-3.5">
               {item.highlights.slice(0, 2).map((h, i) => (
                 <li key={i} className="line-clamp-1">
                   {h}
@@ -159,10 +173,10 @@ function CircularHeroCard({
             </div>
           )}
         </div>
-        <div className="col-span-6 flex items-center justify-center">
+        <div className="col-span-7 flex items-center justify-center">
           <ProductImage
             item={item}
-            className={tall ? "w-full h-36" : "w-full h-28"}
+            className={tall ? "w-full h-44" : "w-full h-32"}
           />
         </div>
       </div>
@@ -173,27 +187,31 @@ function CircularHeroCard({
 function CircularMiniCard({ item }: { item: FlyerItem }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
   return (
-    <div className="flyer-card-avoid-break relative bg-white rounded-xl border border-slate-300 overflow-hidden p-2.5 flex items-center justify-between gap-2 shadow-sm">
-      <CircularSavingsFlag item={item} />
-      <div className="min-w-0 flex-1 pr-1">
+    <div className="flyer-card-avoid-break bg-white rounded-xl border border-slate-300 overflow-hidden p-2 flex flex-col justify-between shadow-sm flex-1">
+      <div className="flex items-start justify-between gap-2">
         <div className="text-[10px] font-black uppercase text-[#0D47A1] truncate">
           {item.brand}
         </div>
-        <h4 className="text-xs font-extrabold text-[#111827] leading-tight line-clamp-2 mt-0.5">
-          {item.title}
-        </h4>
-        <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
-          <span className="text-xl font-black text-[#C62828] leading-none">
-            {formatCad(sale > 0 ? sale : reg)}
-          </span>
-          {hasDiscount && (
-            <span className="text-[10px] font-bold text-slate-500 line-through">
-              Reg. {formatCad(reg)}
-            </span>
-          )}
-        </div>
+        <CircularSavingsFlag item={item} compact />
       </div>
-      <ProductImage item={item} className="w-20 h-20 shrink-0" />
+      <div className="flex items-center gap-2 mt-0.5">
+        <div className="min-w-0 flex-1">
+          <h4 className="text-xs font-extrabold text-[#111827] leading-tight line-clamp-2">
+            {item.title}
+          </h4>
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-xl font-black text-[#C62828] leading-none">
+              {formatCad(sale > 0 ? sale : reg)}
+            </span>
+            {hasDiscount && (
+              <span className="text-[10px] font-bold text-slate-500 line-through">
+                Reg. {formatCad(reg)}
+              </span>
+            )}
+          </div>
+        </div>
+        <ProductImage item={item} className="w-24 h-20 shrink-0" />
+      </div>
     </div>
   );
 }
@@ -495,12 +513,12 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                 : "grid-cols-3";
           const imgHeightClass =
             slideItems.length <= 1
-              ? "h-56"
+              ? "h-60"
               : slideItems.length <= 4
-                ? "h-28"
+                ? "h-32"
                 : slideItems.length <= 6
-                  ? "h-24"
-                  : "h-16";
+                  ? "h-28"
+                  : "h-20";
 
           return (
             <div
@@ -508,7 +526,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
               className="flyer-sheet print-only-container flyer-slide-break mx-auto w-full max-w-[760px] min-h-[760px] bg-white text-[#111827] shadow-2xl border border-slate-300 rounded-xl overflow-hidden flex flex-col"
             >
               {renderBrandAndBanner(sIdx, slides.length, true)}
-              <div className="p-3.5 flex-1 bg-white flex flex-col justify-center">
+              <div className="p-2.5 flex-1 bg-white flex flex-col justify-center">
                 {slideItems.length === 0 ? (
                   <div className="py-16 text-center text-slate-400 font-bold text-lg border-2 border-dashed border-slate-200 rounded-xl">
                     Add products in Step 2 to see your live 1:1 square preview here.
@@ -516,13 +534,13 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                 ) : flyer.layoutId === "dynamic-circular" ? (
                   <DynamicCircularGrid items={slideItems} isLandscape={false} />
                 ) : (
-                  <div className={`grid ${colsClass} gap-2.5`}>
+                  <div className={`grid ${colsClass} gap-2`}>
                     {slideItems.map((item) => (
                       <div
                         key={item.id}
-                        className="flyer-card-avoid-break border border-slate-200 rounded-xl p-2.5 flex flex-col bg-white shadow-sm"
+                        className="flyer-card-avoid-break border border-slate-200 rounded-xl p-2 flex flex-col bg-white shadow-sm"
                       >
-                        <ProductImage item={item} className={`w-full ${imgHeightClass} mb-1.5`} />
+                        <ProductImage item={item} className={`w-full ${imgHeightClass} mb-1`} />
                         <div className="text-[10px] font-bold uppercase text-slate-500 truncate">
                           {item.brand} • {item.category}
                         </div>
@@ -599,7 +617,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
           >
             {renderBrandAndBanner(pIdx, pages.length, false)}
 
-            <div className="p-3.5 sm:p-4 flex-1 bg-white">
+            <div className="p-2.5 sm:p-3 flex-1 bg-white">
               {pageItems.length === 0 ? (
                 <div className="py-16 text-center text-slate-400 font-bold text-lg border-2 border-dashed border-slate-200 rounded-xl">
                   Add products in Step 2 to see your live flyer preview here.
@@ -608,20 +626,22 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                 (() => {
                   const item = pageItems[0];
                   return (
-                    <div className="flyer-card-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-5 items-center border-4 border-[#1565C0] rounded-2xl p-4 bg-gradient-to-br from-white to-sky-50">
-                      <div className="relative bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-center min-h-[240px]">
-                        <img
-                          src="/assets/badges/badge-starburst-red.svg"
-                          alt="Sale"
-                          crossOrigin="anonymous"
-                          className="w-16 h-16 absolute -top-3 -right-3"
-                        />
-                        <ProductImage item={item} className="w-full max-h-[260px]" />
+                    <div className="flyer-card-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center border-4 border-[#1565C0] rounded-2xl p-3 bg-gradient-to-br from-white to-sky-50">
+                      <div className="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-center min-h-[240px]">
+                        <ProductImage item={item} className="w-full max-h-[290px]" />
                       </div>
                       <div className="flex flex-col h-full">
-                        <span className="inline-block w-fit px-3 py-1 rounded-full bg-[#1565C0] text-white text-xs font-extrabold uppercase mb-2">
-                          {item.brand} • {item.category}
-                        </span>
+                        <div className="flex items-start justify-between gap-2 mb-1.5">
+                          <span className="inline-block w-fit px-3 py-1 rounded-full bg-[#1565C0] text-white text-xs font-extrabold uppercase">
+                            {item.brand} • {item.category}
+                          </span>
+                          <img
+                            src="/assets/badges/badge-starburst-red.svg"
+                            alt="Sale"
+                            crossOrigin="anonymous"
+                            className="w-12 h-12 shrink-0"
+                          />
+                        </div>
                         <h2 className="text-2xl sm:text-3xl font-black text-[#111827] leading-tight">
                           {item.title}
                         </h2>
@@ -629,13 +649,13 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                           <p className="text-sm font-bold text-[#1565C0] mt-1">{item.sizeOrSpec}</p>
                         )}
                         {item.highlights && item.highlights.length > 0 && (
-                          <ul className="mt-3 space-y-1 text-sm font-medium text-slate-700 list-disc pl-5">
+                          <ul className="mt-2.5 space-y-1 text-sm font-medium text-slate-700 list-disc pl-5">
                             {item.highlights.slice(0, 4).map((h, i) => (
                               <li key={i}>{h}</li>
                             ))}
                           </ul>
                         )}
-                        <div className="mt-4 pt-3 border-t-2 border-slate-200">
+                        <div className="mt-3 pt-2.5 border-t-2 border-slate-200">
                           <PriceBlock item={item} large />
                         </div>
                       </div>
@@ -645,11 +665,11 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
               ) : flyer.layoutId === "dynamic-circular" ? (
                 <DynamicCircularGrid items={pageItems} isLandscape={isLandscape} />
               ) : flyer.layoutId === "feature-cards" ? (
-                <div className={`grid ${featureCols} gap-3`}>
+                <div className={`grid ${featureCols} gap-2`}>
                   {pageItems.map((item) => (
                     <div
                       key={item.id}
-                      className="flyer-card-avoid-break border-2 border-slate-200 rounded-xl p-3 flex flex-col bg-white shadow-sm"
+                      className="flyer-card-avoid-break border-2 border-slate-200 rounded-xl p-2.5 flex flex-col bg-white shadow-sm"
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-sky-100 text-[#0D47A1]">
@@ -661,7 +681,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                       </div>
                       <ProductImage
                         item={item}
-                        className={`w-full ${isLandscape ? "h-28" : "h-32"} mb-1.5`}
+                        className={`w-full ${isLandscape ? "h-32" : "h-36"} mb-1`}
                       />
                       <h3 className="text-sm font-extrabold text-[#111827] leading-snug line-clamp-2">
                         {item.title}
@@ -676,10 +696,10 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                   ))}
                 </div>
               ) : flyer.layoutId === "category-flyer" ? (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {Object.entries(groupedByCategory).map(([category, catItems]) => (
                     <div key={category}>
-                      <div className="flex items-center gap-2 bg-[#1565C0] text-white px-3 py-1 rounded-lg mb-2">
+                      <div className="flex items-center gap-2 bg-[#1565C0] text-white px-2.5 py-1 rounded-lg mb-1.5">
                         <img
                           src={CATEGORY_ICONS[category] || CATEGORY_ICONS.Other}
                           alt=""
@@ -690,13 +710,13 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                           {category} Specials
                         </h3>
                       </div>
-                      <div className={`grid ${categoryCols} gap-2`}>
+                      <div className={`grid ${categoryCols} gap-1.5`}>
                         {catItems.map((item) => (
                           <div
                             key={item.id}
-                            className="flyer-card-avoid-break border border-slate-200 rounded-lg p-2 flex flex-col bg-white"
+                            className="flyer-card-avoid-break border border-slate-200 rounded-lg p-1.5 flex flex-col bg-white"
                           >
-                            <ProductImage item={item} className="w-full h-20 mb-1" />
+                            <ProductImage item={item} className="w-full h-24 mb-1" />
                             <div className="text-[10px] font-bold uppercase text-slate-500 truncate">
                               {item.brand}
                             </div>
@@ -711,7 +731,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                   ))}
                 </div>
               ) : (
-                <div className={`grid ${megaCols} gap-2`}>
+                <div className={`grid ${megaCols} gap-1.5`}>
                   {pageItems.map((item) => {
                     const { reg, sale, hasDiscount, percentOff } = calcItemPricing(
                       item.regularPrice,
@@ -720,14 +740,19 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                     return (
                       <div
                         key={item.id}
-                        className="flyer-card-avoid-break border border-slate-300 rounded-lg p-2 flex flex-col bg-white relative"
+                        className="flyer-card-avoid-break border border-slate-300 rounded-lg p-1.5 flex flex-col bg-white"
                       >
-                        {hasDiscount && (
-                          <span className="absolute top-1 right-1 bg-[#C62828] text-white text-[10px] font-black px-1.5 py-0.5 rounded">
-                            -{percentOff}%
+                        <div className="flex items-center justify-between gap-1 mb-0.5 min-h-[16px]">
+                          <span className="text-[9px] font-bold uppercase text-slate-500 truncate">
+                            {item.brand}
                           </span>
-                        )}
-                        <ProductImage item={item} className="w-full h-16 mb-1" />
+                          {hasDiscount && (
+                            <span className="shrink-0 bg-[#C62828] text-white text-[10px] font-black px-1.5 py-0.5 rounded leading-none">
+                              -{percentOff}%
+                            </span>
+                          )}
+                        </div>
+                        <ProductImage item={item} className="w-full h-20 mb-1" />
                         <h4 className="text-[11px] font-extrabold text-[#111827] leading-tight line-clamp-2">
                           {item.title}
                         </h4>
