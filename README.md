@@ -1,5 +1,7 @@
 # Central Pet Inc. — Flyer Maker
 
+[![Central Pet Flyer Maker Login](docs/login-preview.png)](https://central-pet-flyer.vercel.app)
+
 Print-ready retail flyer maker for Central Pet Inc. (Scarborough, ON).
 
 ## Features
