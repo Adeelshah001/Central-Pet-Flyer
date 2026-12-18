@@ -531,7 +531,7 @@ export default function FlyerBuilder({
                 {copy.appTitle}
               </div>
               <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {copy.flyerAlwaysEnglish} • {username}
+                Made by Adeel • {copy.flyerAlwaysEnglish} • {username}
               </div>
             </div>
           </div>

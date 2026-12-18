@@ -100,6 +100,9 @@ export default function LoginScreen({
           <p className={`mt-1 text-base ${dark ? "text-slate-300" : "text-slate-600"}`}>
             {copy.appSubtitle}
           </p>
+          <p className={`mt-0.5 text-xs font-semibold ${dark ? "text-slate-400" : "text-slate-500"}`}>
+            Made by Adeel
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
