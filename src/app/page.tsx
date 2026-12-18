@@ -12,6 +12,10 @@ export default function HomePage() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
+  useEffect(() => {
     async function checkSession() {
       try {
         const res = await fetch("/api/auth", { cache: "no-store" });

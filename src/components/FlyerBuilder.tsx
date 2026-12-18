@@ -530,7 +530,7 @@ export default function FlyerBuilder({
               <div className="font-extrabold text-lg leading-tight text-[#1565C0] dark:text-sky-400">
                 {copy.appTitle}
               </div>
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Made by Adeel • {copy.flyerAlwaysEnglish} • {username}
               </div>
             </div>
@@ -1376,7 +1376,7 @@ export default function FlyerBuilder({
                   </div>
                 </div>
 
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                   {copy.printTip}
                 </p>
 
