@@ -66,6 +66,7 @@ export interface FlyerDocument {
   updatedBy: string;
   eventMode: "preset" | "custom";
   presetId: string;
+  presetTitle?: string;
   customTitle: string;
   wordArtStyleId: string;
   subtitle: string;

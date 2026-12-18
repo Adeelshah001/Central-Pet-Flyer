@@ -71,6 +71,7 @@ function createBlankFlyer(username: string): FlyerDocument {
     updatedBy: username,
     eventMode: "preset",
     presetId: defaultPreset.id,
+    presetTitle: defaultPreset.label,
     customTitle: "",
     wordArtStyleId: WORD_ART_STYLES[0].id,
     subtitle: defaultPreset.defaultSubtitle,
@@ -737,6 +738,7 @@ export default function FlyerBuilder({
                                   updateFlyer((p) => ({
                                     ...p,
                                     presetId: preset.id,
+                                    presetTitle: preset.label,
                                     subtitle: preset.defaultSubtitle,
                                   }))
                                 }
@@ -746,13 +748,20 @@ export default function FlyerBuilder({
                                     : "border-slate-200 dark:border-slate-700 hover:border-[#1565C0]"
                                 }`}
                               >
-                                <img
-                                  src={preset.bannerSvg}
-                                  alt={preset.label}
-                                  className="w-full h-24 object-cover bg-slate-900"
-                                />
-                                <div className="p-3 flex items-center justify-between">
-                                  <span className="font-extrabold text-base">{preset.label}</span>
+                                <div className="relative h-24 bg-slate-900 overflow-hidden">
+                                  <img
+                                    src={preset.bannerSvg}
+                                    alt={preset.label}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <div className="absolute inset-0 bg-black/35 flex items-center justify-center px-3 text-center">
+                                    <span className="text-white font-black text-lg uppercase tracking-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)] leading-tight">
+                                      {preset.label}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="p-2.5 flex items-center justify-between">
+                                  <span className="font-bold text-sm">{preset.label}</span>
                                   {active && <Check className="w-5 h-5 text-[#1565C0]" />}
                                 </div>
                               </button>
@@ -821,7 +830,18 @@ export default function FlyerBuilder({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+                {flyer.eventMode === "preset" && (
+                  <div>
+                    <label className="block font-bold text-sm mb-1">{copy.presetTitleLabel}</label>
+                    <input
+                      type="text"
+                      value={flyer.presetTitle ?? (EVENT_PRESETS.find((p) => p.id === flyer.presetId)?.label || "")}
+                      onChange={(e) => updateFlyer((p) => ({ ...p, presetTitle: e.target.value }))}
+                      className={`w-full px-4 py-3 rounded-xl border text-base font-bold ${inputBg}`}
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block font-bold text-sm mb-1">{copy.saleDatesLabel}</label>
                   <input

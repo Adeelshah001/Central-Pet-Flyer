@@ -152,15 +152,24 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
         </div>
 
         {flyer.eventMode === "preset" ? (
-          <div className="relative bg-slate-900">
+          <div className="relative bg-slate-900 overflow-hidden">
             <img
               src={preset.bannerSvg}
               alt={preset.label}
               className={`w-full ${bannerHeight} object-cover`}
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/30 flex items-center justify-center px-4 text-center">
+              <h1
+                className={`${
+                  isSquare ? "text-2xl sm:text-3xl" : "text-2xl sm:text-4xl"
+                } font-black uppercase tracking-tight text-white drop-shadow-[0_3px_4px_rgba(0,0,0,0.85)]`}
+              >
+                {flyer.presetTitle?.trim() || preset.label}
+              </h1>
+            </div>
             {flyer.subtitle && (
               <div
-                className="text-center py-1 px-3 text-xs sm:text-sm font-extrabold text-white"
+                className="relative z-10 text-center py-1 px-3 text-xs sm:text-sm font-extrabold text-white"
                 style={{ backgroundColor: preset.accentColor }}
               >
                 {flyer.subtitle}
