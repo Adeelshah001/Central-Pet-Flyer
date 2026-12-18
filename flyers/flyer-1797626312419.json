@@ -1,0 +1,175 @@
+{
+  "id": "flyer-1797626312419",
+  "name": "Christmas & Holiday Sale",
+  "updatedAt": "2026-12-18T20:44:10.094Z",
+  "updatedBy": "adeelshah",
+  "eventMode": "preset",
+  "presetId": "christmas",
+  "customTitle": "",
+  "wordArtStyleId": "classic-blue",
+  "subtitle": "Holiday Gifts & Essentials for Every Pet!",
+  "dateRange": "",
+  "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
+  "layoutId": "category-flyer",
+  "orientation": "square",
+  "logoVariant": "parrot",
+  "items": [
+    {
+      "id": "shopify-10854433882406",
+      "source": "shopify",
+      "title": "Greater Hill Myna",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 3999.99,
+      "salePrice": 3999.99,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/IMG_8340.jpg?v=1796243683"
+    },
+    {
+      "id": "shopify-8779197907238",
+      "source": "shopify",
+      "title": "Grey Cockatiel (Parent Raised)",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 199.99,
+      "salePrice": 149.99,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/CopyofUntitledDesign.png?v=1697516509"
+    },
+    {
+      "id": "shopify-8781238370598",
+      "source": "shopify",
+      "title": "HARI Gourmet Seed Mix for Finches",
+      "brand": "HARI",
+      "category": "Bird",
+      "regularPrice": 14.99,
+      "salePrice": 14.99,
+      "sizeOrSpec": "2.2 lbs",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/1_6c951fc1-545b-4f38-916c-14de7f8e3b47.jpg?v=1697566204"
+    },
+    {
+      "id": "shopify-8724897169702",
+      "source": "shopify",
+      "title": "(Baby) Lovebird",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 149.99,
+      "salePrice": 149.99,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/7C61F0CF-8838-401F-9B42-904EAA7EEE65.png?v=1710528839"
+    },
+    {
+      "id": "shopify-10854399050022",
+      "source": "shopify",
+      "title": "DF Violet Turquoise CHCT Indian Ringneck (Pair)",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 2999.99,
+      "salePrice": 2999.99,
+      "sizeOrSpec": "",
+      "imageUrl": ""
+    },
+    {
+      "id": "shopify-10506676306214",
+      "source": "shopify",
+      "title": "(Baby Handfed) Lutino Indian Ringneck",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 1199.99,
+      "salePrice": 1199.99,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/IMG_7826.jpg?v=1794846961"
+    },
+    {
+      "id": "shopify-10899950666022",
+      "source": "shopify",
+      "title": "ABED-NEGO (21″H X 5″W)",
+      "brand": "Zoo-Max",
+      "category": "Bird",
+      "regularPrice": 22.95,
+      "salePrice": 22.95,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/603web4.webp?v=1795821969"
+    },
+    {
+      "id": "drive-natures-miracle-advanced-severe-mess-3-78l",
+      "source": "drive",
+      "title": "Nature's Miracle Advanced Severe Mess Stain & Odour Eliminator",
+      "brand": "Nature's Miracle",
+      "category": "Dog",
+      "regularPrice": 59.98,
+      "salePrice": 29.99,
+      "sizeOrSpec": "3.78 L",
+      "highlights": [
+        "Advanced enzymatic formula breaks down tough pet stains and odors",
+        "Helps prevent repeat marking with fresh scent odor control",
+        "Use on carpets, hard floors, furniture, and fabrics",
+        "Safe for pets, kids, and home when used as directed"
+      ]
+    },
+    {
+      "id": "drive-natures-miracle-stain-odour-remover-accushot-5l",
+      "source": "drive",
+      "title": "Nature's Miracle Enzymatic Stain & Odour Remover with AccuShot Wand",
+      "brand": "Nature's Miracle",
+      "category": "Dog",
+      "regularPrice": 59.98,
+      "salePrice": 29.99,
+      "sizeOrSpec": "5 L",
+      "highlights": [
+        "Extendable AccuShot continuous power spray wand for easy cleanup",
+        "Tough on dog urine, feces, vomit, drool, and everyday messes",
+        "Helps prevent repeat marking with fresh scent odor control",
+        "Safe for carpets, hard floors, furniture, and fabrics"
+      ]
+    },
+    {
+      "id": "drive-central-pet-convertible-top-bird-cage",
+      "source": "drive",
+      "title": "Convertible Top Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 499.99,
+      "salePrice": 249.99,
+      "sizeOrSpec": "Medium to Large Birds",
+      "highlights": [
+        "Open-top convertible design for extra playtime and interaction",
+        "Spacious interior with plenty of room to move and relax",
+        "Durable construction with a secure locking door",
+        "Pull-out tray and large doors for easy cleaning"
+      ]
+    },
+    {
+      "id": "drive-central-pet-small-medium-bird-cage",
+      "source": "drive",
+      "title": "Small/Medium Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 119.99,
+      "salePrice": 59.99,
+      "sizeOrSpec": "Small/Medium",
+      "highlights": [
+        "Comfortable, spacious room to perch, play, and move around",
+        "Sturdy wire construction built for long-lasting use",
+        "Removable tray for quick and simple cleanup",
+        "Great for finches, canaries, and small birds"
+      ]
+    },
+    {
+      "id": "drive-zoo-med-reptivite-with-d3-8oz",
+      "source": "drive",
+      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (8 oz)",
+      "brand": "Zoo Med",
+      "category": "Reptile",
+      "regularPrice": 29.98,
+      "salePrice": 14.99,
+      "sizeOrSpec": "8 oz (226 g)",
+      "highlights": [
+        "Complete vitamin and mineral support with Vitamin D3",
+        "Ultrafine super-stick formula coats food easily",
+        "Supports calcium metabolism, strong bones, and immune health",
+        "Value 8 oz size for all reptiles and amphibians"
+      ]
+    }
+  ]
+}
