@@ -612,31 +612,33 @@ export default function FlyerBuilder({
             <h1 className="text-3xl sm:text-4xl font-black">{copy.homeTitle}</h1>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <button
-              type="button"
-              onClick={startNewFlyer}
-              className="text-left p-7 rounded-2xl bg-[#1565C0] hover:bg-[#0D47A1] text-white shadow-lg transition flex flex-col gap-3 cursor-pointer"
-            >
-              <FilePlus2 className="w-12 h-12 text-[#FBC02D]" />
+          <button
+            type="button"
+            onClick={startNewFlyer}
+            className="w-full text-left p-6 rounded-2xl bg-[#1565C0] hover:bg-[#0D47A1] text-white shadow-lg transition flex items-center gap-5 cursor-pointer"
+          >
+            <FilePlus2 className="w-12 h-12 text-[#FBC02D] shrink-0" />
+            <div>
               <div className="text-2xl font-black">{copy.createNew}</div>
-              <p className="text-sky-100 text-base">{copy.createNewDesc}</p>
-            </button>
-
-            <div className={`p-7 rounded-2xl border shadow-sm flex flex-col gap-3 ${cardBg}`}>
-              <FolderOpen className="w-12 h-12 text-[#2E7D32]" />
-              <div className="text-2xl font-black">{copy.previousFlyers}</div>
-              <p className="text-slate-500 dark:text-slate-400 text-base">
-                {copy.previousFlyersDesc}
-              </p>
-              <p className="text-xs font-semibold text-slate-500">
-                {cloudConfigured ? copy.cloudSyncNote : copy.localFallbackNote}
-              </p>
+              <p className="text-sky-100 text-base mt-0.5">{copy.createNewDesc}</p>
             </div>
-          </div>
+          </button>
 
           <section className={`rounded-2xl border p-5 sm:p-6 ${cardBg}`}>
-            <h2 className="text-xl font-extrabold mb-4">{copy.previousFlyers}</h2>
+            <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div className="flex items-start gap-3">
+                <FolderOpen className="w-7 h-7 text-[#2E7D32] shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="text-xl font-extrabold leading-tight">{copy.previousFlyers}</h2>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                    {copy.previousFlyersDesc}
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {cloudConfigured ? copy.cloudSyncNote : copy.localFallbackNote}
+              </span>
+            </div>
             {savedFlyers.length === 0 ? (
               <p className="text-slate-500 py-8 text-center text-base">{copy.noSavedFlyers}</p>
             ) : (
