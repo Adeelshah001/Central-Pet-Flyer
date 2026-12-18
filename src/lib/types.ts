@@ -33,6 +33,7 @@ export interface FlyerItem {
 export type LayoutTemplateId =
   | "spotlight"
   | "feature-cards"
+  | "dynamic-circular"
   | "category-flyer"
   | "mega-grid";
 

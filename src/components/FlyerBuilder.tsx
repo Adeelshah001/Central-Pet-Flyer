@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Copy,
+  Download,
   FilePlus2,
   FolderOpen,
   Home,
@@ -35,10 +36,11 @@ import {
   CATEGORY_ICONS,
   EVENT_PRESETS,
   LAYOUT_TEMPLATES,
-  recommendLayout,
+  recommendLayoutWithReason,
   STORE_LOGOS,
   WORD_ART_STYLES,
 } from "@/lib/events-and-assets";
+import { exportFlyerSheetsToPng } from "@/lib/export-png";
 import { t } from "@/lib/i18n";
 import type {
   CatalogProduct,
@@ -49,7 +51,7 @@ import type {
   UiLang,
 } from "@/lib/types";
 
-const MAX_ITEMS = 50;
+const MAX_ITEMS = 250;
 const LOCAL_STORAGE_KEY = "central_pet_saved_flyers_v1";
 const ACTIVE_DRAFT_KEY = "central_pet_active_draft_v1";
 
@@ -162,6 +164,11 @@ export default function FlyerBuilder({
   const [pricingCols, setPricingCols] = useState(3);
   const [targetRow, setTargetRow] = useState(1);
   const [targetCol, setTargetCol] = useState(1);
+
+  // Direct PNG export state
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const [exportingPng, setExportingPng] = useState(false);
+  const [pngMessage, setPngMessage] = useState("");
 
   // Restore active draft on page refresh so progress is never lost
   useEffect(() => {
@@ -366,7 +373,7 @@ export default function FlyerBuilder({
       return {
         ...prev,
         items: nextItems,
-        layoutId: recommendLayout(nextItems.length),
+        layoutId: recommendLayoutWithReason(nextItems).layoutId,
       };
     });
   }
@@ -377,7 +384,7 @@ export default function FlyerBuilder({
       return {
         ...prev,
         items: nextItems,
-        layoutId: recommendLayout(Math.max(1, nextItems.length)),
+        layoutId: recommendLayoutWithReason(nextItems).layoutId,
       };
     });
   }
@@ -429,7 +436,7 @@ export default function FlyerBuilder({
       return {
         ...prev,
         items: nextItems,
-        layoutId: recommendLayout(nextItems.length),
+        layoutId: recommendLayoutWithReason(nextItems).layoutId,
       };
     });
     setCustomName("");
@@ -467,7 +474,30 @@ export default function FlyerBuilder({
 
   const selectedIdSet = useMemo(() => new Set(flyer.items.map((i) => i.id)), [flyer.items]);
   const totalRows = Math.max(1, Math.ceil(flyer.items.length / pricingCols));
-  const recommendedLayoutId = recommendLayout(Math.max(1, flyer.items.length));
+  const layoutRec = useMemo(() => recommendLayoutWithReason(flyer.items), [flyer.items]);
+  const recommendedLayoutId = layoutRec.layoutId;
+
+  async function handleExportPng() {
+    if (!previewRef.current || exportingPng) return;
+    setExportingPng(true);
+    setPngMessage(copy.exportingPng);
+    try {
+      const titleSlug =
+        flyer.eventMode === "custom"
+          ? flyer.customTitle || "central-pet-flyer"
+          : flyer.presetTitle || flyer.presetId || "central-pet-flyer";
+      const count = await exportFlyerSheetsToPng(previewRef.current, titleSlug, (cur, tot) => {
+        setPngMessage(tot > 1 ? `PNG ${cur}/${tot}...` : copy.exportingPng);
+      });
+      setPngMessage(count > 1 ? `${copy.exportedPngOk} (${count})` : copy.exportedPngOk);
+      setTimeout(() => setPngMessage(""), 3500);
+    } catch {
+      setPngMessage(copy.exportPngError);
+      setTimeout(() => setPngMessage(""), 4000);
+    } finally {
+      setExportingPng(false);
+    }
+  }
 
   const cardBg = dark
     ? "bg-slate-900 border-slate-800 text-slate-100"
@@ -999,7 +1029,7 @@ export default function FlyerBuilder({
 
               {/* Catalog Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[540px] overflow-y-auto pr-1">
-                {filteredCatalog.slice(0, 150).map((prod) => {
+                {filteredCatalog.slice(0, 250).map((prod) => {
                   const isAdded = selectedIdSet.has(prod.id);
                   return (
                     <div
@@ -1328,8 +1358,17 @@ export default function FlyerBuilder({
                     </button>
                     <button
                       type="button"
+                      onClick={handleExportPng}
+                      disabled={exportingPng || flyer.items.length === 0}
+                      className="px-5 py-3 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white font-extrabold text-base flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
+                    >
+                      <Download className="w-5 h-5" />
+                      {pngMessage || copy.downloadPng}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => window.print()}
-                      className="px-6 py-3 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-extrabold text-base flex items-center gap-2 shadow-md cursor-pointer"
+                      className="px-5 py-3 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-extrabold text-base flex items-center gap-2 shadow-md cursor-pointer"
                     >
                       <Printer className="w-5 h-5" />
                       {copy.printPdf}
@@ -1341,10 +1380,10 @@ export default function FlyerBuilder({
                   {copy.printTip}
                 </p>
 
-                {/* Layout Selector */}
+                {/* Layout Selector + Smart Recommendation Reason */}
                 <div>
                   <div className="font-bold text-sm mb-2">{copy.layoutLabel}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                     {LAYOUT_TEMPLATES.map((tpl) => {
                       const active = flyer.layoutId === tpl.id;
                       const isRec = recommendedLayoutId === tpl.id;
@@ -1367,7 +1406,7 @@ export default function FlyerBuilder({
                           <div className="flex items-center justify-between gap-1">
                             <span className="font-extrabold text-sm">{tpl.label}</span>
                             {isRec && (
-                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#FBC02D] text-[#111827] font-black">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#FBC02D] text-[#111827] font-black shrink-0">
                                 {copy.recommended}
                               </span>
                             )}
@@ -1378,6 +1417,10 @@ export default function FlyerBuilder({
                         </button>
                       );
                     })}
+                  </div>
+                  <div className="mt-2 text-xs font-semibold text-[#0D47A1] dark:text-sky-300 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === "ur" ? layoutRec.reasonUr : layoutRec.reasonEn}</span>
                   </div>
                 </div>
 
@@ -1432,7 +1475,9 @@ export default function FlyerBuilder({
               </div>
 
               {/* Live English-Only Print-Ready Flyer */}
-              <FlyerPreview flyer={flyer} />
+              <div ref={previewRef}>
+                <FlyerPreview flyer={flyer} />
+              </div>
             </section>
           )}
 

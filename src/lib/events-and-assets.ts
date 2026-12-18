@@ -333,26 +333,102 @@ export const LAYOUT_TEMPLATES: {
     max: 6,
   },
   {
+    id: "dynamic-circular",
+    label: "Dynamic Circular",
+    rangeLabel: "5–18+ items",
+    description: "Retail circular with tall hero cards paired alongside subdivided mini-cells for smaller items.",
+    min: 5,
+    max: 18,
+  },
+  {
     id: "category-flyer",
     label: "Category Flyer",
-    rangeLabel: "7–16 items",
+    rangeLabel: "7–18+ items",
     description: "Grouped by pet department with category divider bars and crisp 3–4 column cards.",
     min: 7,
-    max: 16,
+    max: 18,
   },
   {
     id: "mega-grid",
     label: "Mega Blowout Grid",
-    rangeLabel: "17–50 items",
-    description: "High-density retail grid that fits large storewide sales across 1–2+ print pages.",
-    min: 17,
-    max: 50,
+    rangeLabel: "19+ items",
+    description: "High-density retail grid that auto-splits 20 to 250+ items cleanly across pages.",
+    min: 19,
+    max: 250,
   },
 ];
+
+export interface LayoutRecommendation {
+  layoutId: LayoutTemplateId;
+  reasonEn: string;
+  reasonUr: string;
+}
+
+export function recommendLayoutWithReason(
+  items: { regularPrice: number; salePrice: number; category: string }[]
+): LayoutRecommendation {
+  const count = items.length;
+  if (count <= 1) {
+    return {
+      layoutId: "spotlight",
+      reasonEn: "Recommended: Spotlight Poster — best for showcasing 1 hero deal with large photo & highlights.",
+      reasonUr: "تجویز کردہ: Spotlight Poster — ایک بڑی آفر کو نمایاں تصویر کے ساتھ دکھانے کے لیے بہترین۔",
+    };
+  }
+  if (count <= 4) {
+    return {
+      layoutId: "feature-cards",
+      reasonEn: "Recommended: Feature Cards — spacious cards for 2–4 featured deals.",
+      reasonUr: "تجویز کردہ: Feature Cards — 2 سے 4 خاص آئٹمز کے لیے کشادہ کارڈز۔",
+    };
+  }
+
+  const prices = items.map((i) => Math.max(i.regularPrice || 0, i.salePrice || 0)).filter((p) => p > 0);
+  const minP = prices.length ? Math.min(...prices) : 0;
+  const maxP = prices.length ? Math.max(...prices) : 0;
+  const hasMixedTiers = (minP > 0 && maxP / minP >= 2.2) || (maxP >= 75 && minP <= 35);
+  const categories = new Set(items.map((i) => i.category || "Other"));
+
+  if (count <= 18 && hasMixedTiers) {
+    return {
+      layoutId: "dynamic-circular",
+      reasonEn:
+        "Recommended: Dynamic Circular — your flyer mixes big-ticket & smaller items, so subdivided cells highlight hero deals while neatly stacking smaller items.",
+      reasonUr:
+        "تجویز کردہ: Dynamic Circular — آپ کے فلائر میں بڑی اور چھوٹی دونوں آئٹمز ہیں، یہ لے آؤٹ بڑی آفرز کو نمایاں اور چھوٹی آئٹمز کو ترتیب سے جوڑتا ہے۔",
+    };
+  }
+  if (count <= 6) {
+    return {
+      layoutId: "feature-cards",
+      reasonEn: "Recommended: Feature Cards — balanced big cards for 5–6 similarly priced items.",
+      reasonUr: "تجویز کردہ: Feature Cards — 5 سے 6 آئٹمز کے لیے متوازن بڑے کارڈز۔",
+    };
+  }
+  if (count <= 18 && categories.size >= 3) {
+    return {
+      layoutId: "category-flyer",
+      reasonEn: `Recommended: Category Flyer — cleanly groups your ${categories.size} pet departments under section headers.`,
+      reasonUr: `تجویز کردہ: Category Flyer — آپ کے ${categories.size} پالتو جانوروں کے شعبوں کو الگ الگ ہیڈنگز میں ترتیب دیتا ہے۔`,
+    };
+  }
+  if (count <= 18) {
+    return {
+      layoutId: "dynamic-circular",
+      reasonEn: "Recommended: Dynamic Circular — dynamic retail circular grid with hero & subdivided cells.",
+      reasonUr: "تجویز کردہ: Dynamic Circular — ہائی لائٹ اور ذیلی خانوں کے ساتھ پرکشش ریٹیل لے آؤٹ۔",
+    };
+  }
+  return {
+    layoutId: "mega-grid",
+    reasonEn: `Recommended: Mega Blowout Grid — auto-paginates all ${count} items across crisp print & PNG pages.`,
+    reasonUr: `تجویز کردہ: Mega Blowout Grid — تمام ${count} آئٹمز کو خودکار طور پر صاف صفحات میں تقسیم کرتا ہے۔`,
+  };
+}
 
 export function recommendLayout(itemCount: number): LayoutTemplateId {
   if (itemCount <= 1) return "spotlight";
   if (itemCount <= 6) return "feature-cards";
-  if (itemCount <= 16) return "category-flyer";
+  if (itemCount <= 18) return "dynamic-circular";
   return "mega-grid";
 }
