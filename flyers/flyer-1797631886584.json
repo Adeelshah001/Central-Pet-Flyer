@@ -1,0 +1,351 @@
+{
+  "id": "flyer-1797631886584",
+  "name": "Christmas & Holiday Sale",
+  "updatedAt": "2026-12-18T22:27:12.659Z",
+  "updatedBy": "adeelshah",
+  "eventMode": "preset",
+  "presetId": "christmas",
+  "presetTitle": "Christmas & Holiday Sale",
+  "customTitle": "",
+  "wordArtStyleId": "classic-blue",
+  "subtitle": "Holiday Gifts & Essentials for Every Pet!",
+  "dateRange": "",
+  "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
+  "layoutId": "dynamic-circular",
+  "orientation": "landscape",
+  "logoVariant": "parrot",
+  "items": [
+    {
+      "id": "drive-zilla-deluxe-desert-gecko-kit",
+      "source": "drive",
+      "title": "Zilla Deluxe Desert Gecko Kit",
+      "brand": "Zilla",
+      "category": "Reptile",
+      "regularPrice": 299.99,
+      "salePrice": 269.99,
+      "sizeOrSpec": "30\" L x 12\" W x 12\" H (20 Long Terrarium)",
+      "highlights": [
+        "20\" long glass terrarium with sliding lockable cover screen",
+        "Includes two 8.5\" reflector dome fixtures with day and night heat bulbs",
+        "Comes with temperature/humidity gauge, carpet, dishes, cave, and calcium sand",
+        "Complete desert habitat starter kit ideal for leopard geckos"
+      ],
+      "imageUrl": "/assets/products/drive-zilla-deluxe-desert-gecko-kit.png"
+    },
+    {
+      "id": "drive-central-pet-medium-dome-parrot-cage",
+      "source": "drive",
+      "title": "Medium Dome Parrot Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 799.98,
+      "salePrice": 719.98,
+      "sizeOrSpec": "Medium/Large",
+      "highlights": [
+        "Roomy interior gives medium to large parrots plenty of space to move and play",
+        "Strong, durable construction built for long-lasting stability",
+        "Includes food and water bowls and wooden perches",
+        "Pull-out tray makes cleaning quick and easy"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-medium-dome-parrot-cage.png"
+    },
+    {
+      "id": "drive-central-pet-premium-bird-cage-with-stand-cage",
+      "source": "drive",
+      "title": "Premium Bird Cage (Cage Only)",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 159.98,
+      "salePrice": 143.98,
+      "sizeOrSpec": "Cage Only (Matching Stand Sold Separately)",
+      "highlights": [
+        "Generous interior space for birds to move, stretch, and play",
+        "Strong wire construction built to last",
+        "Large front door with secure latch for easy feeding and cleaning",
+        "Pull-out tray and food cups for hassle-free maintenance"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-with-stand-cage.png"
+    },
+    {
+      "id": "drive-central-pet-arched-top-small-bird-cage",
+      "source": "drive",
+      "title": "Arched Top Small Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 99.99,
+      "salePrice": 89.99,
+      "sizeOrSpec": "Small Birds",
+      "highlights": [
+        "Arched top design gives small birds a cozy, secure space",
+        "Sturdy wire construction with secure latches",
+        "Removable tray and feeders for quick cleanup",
+        "Ideal for finches, canaries, budgies, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-arched-top-small-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-small-bird-cage-multi-perch",
+      "source": "drive",
+      "title": "Small Bird Cage with Multiple Perches",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 129.99,
+      "salePrice": 110.49,
+      "sizeOrSpec": "Small Birds",
+      "highlights": [
+        "Spacious design with multiple perches for active birds",
+        "Sturdy wire construction with secure latches",
+        "Pull-out tray for quick and easy cleaning",
+        "Perfect for finches, canaries, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-small-bird-cage-multi-perch.png"
+    },
+    {
+      "id": "drive-central-pet-small-medium-bird-cage",
+      "source": "drive",
+      "title": "Small/Medium Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 119.99,
+      "salePrice": 95.99,
+      "sizeOrSpec": "Small/Medium",
+      "highlights": [
+        "Comfortable, spacious room to perch, play, and move around",
+        "Sturdy wire construction built for long-lasting use",
+        "Removable tray for quick and simple cleanup",
+        "Great for finches, canaries, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-small-medium-bird-cage.png"
+    },
+    {
+      "id": "drive-dogit-clean-waste-bag-dispenser",
+      "source": "drive",
+      "title": "Dogit Clean Waste Bag Dispenser",
+      "brand": "Dogit",
+      "category": "Dog",
+      "regularPrice": 3.99,
+      "salePrice": 3.19,
+      "sizeOrSpec": "2 x 20 Bags (29.5 x 23 cm / 11.6\" x 9\")",
+      "highlights": [
+        "Convenient dispenser keeps waste bags within easy reach",
+        "Includes 40 durable, leak-proof eco-friendly bags",
+        "Lightweight and portable for walks, travel, and everyday use",
+        "Quick, mess-free waste cleanup"
+      ],
+      "imageUrl": "/assets/products/drive-dogit-clean-waste-bag-dispenser.png"
+    },
+    {
+      "id": "drive-your-parrot-vital-pellet-900g",
+      "source": "drive",
+      "title": "Your Parrot Vital Pellet Fruit & Vegetable Blend (900 g)",
+      "brand": "Your Parrot",
+      "category": "Bird",
+      "regularPrice": 35.99,
+      "salePrice": 28.79,
+      "sizeOrSpec": "900 g (0.9 kg)",
+      "highlights": [
+        "Vet-recommended complete nutrition for healthy digestion and shiny feathers",
+        "Packed with essential vitamins and minerals for daily activity",
+        "No artificial preservatives, added sugar, antioxidants, or coloring",
+        "25% off online and in store"
+      ],
+      "imageUrl": "/assets/products/drive-your-parrot-vital-pellet-900g.png"
+    },
+    {
+      "id": "drive-natures-miracle-enzymatic-stain-odour-remover-foam",
+      "source": "drive",
+      "title": "Nature's Miracle Enzymatic Stain & Odour Remover Foam (Cat & Dog Formulas)",
+      "brand": "Nature's Miracle",
+      "category": "Dog",
+      "regularPrice": 9.98,
+      "salePrice": 7.98,
+      "sizeOrSpec": "Aerosol Foam (Cat or Dog Formula)",
+      "highlights": [
+        "Deep-penetrating enzymatic foam clings to carpets and upholstery",
+        "Breaks down urine, feces, vomit, drool, and organic stains",
+        "Available in dedicated Cat and Dog odor control formulas",
+        "Safe for pets and home when used as directed"
+      ],
+      "imageUrl": "/assets/products/drive-natures-miracle-enzymatic-stain-odour-remover-foam.png"
+    },
+    {
+      "id": "drive-your-parrot-vital-pellet-3kg",
+      "source": "drive",
+      "title": "Your Parrot Vital Pellets Fruit & Vegetable Blend (3 kg)",
+      "brand": "Your Parrot",
+      "category": "Bird",
+      "regularPrice": 73.99,
+      "salePrice": 62.89,
+      "sizeOrSpec": "3 kg (3000 g)",
+      "highlights": [
+        "Vet-recommended complete nutrition for healthy digestion and shiny feathers",
+        "Packed with essential vitamins and minerals for daily activity",
+        "No artificial preservatives, added sugar, antioxidants, or coloring",
+        "25% off online and in store"
+      ],
+      "imageUrl": "/assets/products/drive-your-parrot-vital-pellet-3kg.png"
+    },
+    {
+      "id": "drive-zoo-med-reptivite-with-d3-2oz",
+      "source": "drive",
+      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (2 oz)",
+      "brand": "Zoo Med",
+      "category": "Reptile",
+      "regularPrice": 13.98,
+      "salePrice": 12.58,
+      "sizeOrSpec": "2 oz (56 g)",
+      "highlights": [
+        "Complete vitamin and mineral support with Vitamin D3",
+        "Ultrafine super-stick formula coats food easily",
+        "Supports calcium metabolism, strong bones, and immune health",
+        "Ideal for all reptiles and amphibians"
+      ],
+      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-2oz.png"
+    },
+    {
+      "id": "drive-zoo-med-reptivite-with-d3-8oz",
+      "source": "drive",
+      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (8 oz)",
+      "brand": "Zoo Med",
+      "category": "Reptile",
+      "regularPrice": 29.98,
+      "salePrice": 26.98,
+      "sizeOrSpec": "8 oz (226 g)",
+      "highlights": [
+        "Complete vitamin and mineral support with Vitamin D3",
+        "Ultrafine super-stick formula coats food easily",
+        "Supports calcium metabolism, strong bones, and immune health",
+        "Value 8 oz size for all reptiles and amphibians"
+      ],
+      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-8oz.png"
+    },
+    {
+      "id": "shopify-8781129285926",
+      "source": "shopify",
+      "title": "HARI Gourmet Seed Mix for Canary",
+      "brand": "HARI",
+      "category": "Bird",
+      "regularPrice": 14.99,
+      "salePrice": 13.49,
+      "sizeOrSpec": "2.2lbs",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/1_2d00c222-4ae6-468f-aef8-265affc66d3e.jpg?v=1772266279"
+    },
+    {
+      "id": "drive-aqua-tech-ez-change-filter-cartridges-3-pack",
+      "source": "drive",
+      "title": "Aqua-Tech EZ-Change Replacement Filter Cartridges",
+      "brand": "Aqua-Tech",
+      "category": "Aquatic",
+      "regularPrice": 23.98,
+      "salePrice": 21.58,
+      "sizeOrSpec": "For 10-20 Power Filters, 3-Pack",
+      "highlights": [
+        "Fits Aqua-Tech 10-20 power filters for clean, clear water",
+        "EZ-Change design makes monthly replacement quick and mess-free",
+        "Reliable filtration for freshwater and marine tanks",
+        "Value 3-pack for ongoing monthly maintenance"
+      ],
+      "imageUrl": "/assets/products/drive-aqua-tech-ez-change-filter-cartridges-3-pack.png"
+    },
+    {
+      "id": "drive-champion-breed-deluxe-pedicure-clipper",
+      "source": "drive",
+      "title": "Champion Breed Deluxe Pedicure Dog Nail Clipper",
+      "brand": "Champion Breed",
+      "category": "Dog",
+      "regularPrice": 9.99,
+      "salePrice": 8.49,
+      "sizeOrSpec": "All Size Dogs",
+      "highlights": [
+        "Sharp stainless steel blades for a clean, smooth cut",
+        "Ergonomic, non-slip comfort grip handles",
+        "Built-in safety lock keeps clippers closed when not in use",
+        "Durable construction suitable for dogs of all sizes"
+      ],
+      "imageUrl": "/assets/products/drive-champion-breed-deluxe-pedicure-clipper.png"
+    },
+    {
+      "id": "drive-avenue-tie-out-cable-10ft",
+      "source": "drive",
+      "title": "Avenue Tie-Out Cable",
+      "brand": "Avenue",
+      "category": "Dog",
+      "regularPrice": 3.99,
+      "salePrice": 3.59,
+      "sizeOrSpec": "10 ft (3 m)",
+      "highlights": [
+        "Durable vinyl-coated galvanized steel cable",
+        "Nickel-plated snaps with 360° swivel help prevent tangling",
+        "Gives dogs and cats safe outdoor freedom",
+        "Great for the yard, camping, and everyday outdoor use"
+      ],
+      "imageUrl": "/assets/products/drive-avenue-tie-out-cable-10ft.png"
+    },
+    {
+      "id": "shopify-10822771048742",
+      "source": "shopify",
+      "title": "TETRAColor Tropical XL Granules",
+      "brand": "Tetra",
+      "category": "Aquatic",
+      "regularPrice": 13.99,
+      "salePrice": 12.59,
+      "sizeOrSpec": "2.65 oz",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/71LTpElaQ3L._AC_SL1500_d64799b9-a736-47df-a5d4-3d231eaa7207.jpg?v=1793037839"
+    },
+    {
+      "id": "shopify-10535815545126",
+      "source": "shopify",
+      "title": "(Baby Handfed) Pineapple Conure",
+      "brand": "Central Pet Inc.",
+      "category": "Live Birds",
+      "regularPrice": 399.99,
+      "salePrice": 359.99,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/1F920FF8-0D42-4195-B262-02B9EF2FEA20.jpg?v=1783982030"
+    },
+    {
+      "id": "shopify-10822399951142",
+      "source": "shopify",
+      "title": "ÜBER White Paper Bedding",
+      "brand": "Pet's Pick",
+      "category": "Bird",
+      "regularPrice": 16.99,
+      "salePrice": 15.29,
+      "sizeOrSpec": "36L",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/large.png?v=1793019616"
+    },
+    {
+      "id": "shopify-10821518033190",
+      "source": "shopify",
+      "title": "BROWN Avian Grit Plus",
+      "brand": "Brown's",
+      "category": "Bird",
+      "regularPrice": 6.99,
+      "salePrice": 5.94,
+      "sizeOrSpec": "20 oz",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/51300.jpg?v=1792951734"
+    },
+    {
+      "id": "shopify-10821522063654",
+      "source": "shopify",
+      "title": "Witte Molen PLUS Bird Grit",
+      "brand": "Witte Molen",
+      "category": "Bird",
+      "regularPrice": 15.99,
+      "salePrice": 14.39,
+      "sizeOrSpec": "600 g",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/8711304663212_pck_webl_ed8a87ed-e120-44fc-97c7-fc13b4198aa4.jpg?v=1792952033"
+    },
+    {
+      "id": "shopify-10161708990758",
+      "source": "shopify",
+      "title": "Brown's Tropical Carnival Cockatiel Food 3 lb",
+      "brand": "Brown's",
+      "category": "Bird",
+      "regularPrice": 22.99,
+      "salePrice": 20.69,
+      "sizeOrSpec": "3lbs",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/44657-3.jpg?v=1751169034"
+    }
+  ]
+}
