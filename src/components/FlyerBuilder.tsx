@@ -231,7 +231,11 @@ export default function FlyerBuilder({
   const [targetRow, setTargetRow] = useState(1);
   const [targetCol, setTargetCol] = useState(1);
   const [pricingSearch, setPricingSearch] = useState("");
-  const [inspectedItem, setInspectedItem] = useState<FlyerItem | null>(null);
+  const [inspectedItemId, setInspectedItemId] = useState<string | null>(null);
+  const inspectedItem = useMemo(
+    () => flyer.items.find((it) => it.id === inspectedItemId) ?? null,
+    [flyer.items, inspectedItemId]
+  );
 
   // Direct PNG export state
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -1604,7 +1608,7 @@ export default function FlyerBuilder({
                           <div className="flex items-center gap-2.5">
                             <button
                               type="button"
-                              onClick={() => setInspectedItem(item)}
+                              onClick={() => setInspectedItemId(item.id)}
                               title="View product details"
                               className="shrink-0 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1565C0] hover:opacity-90 cursor-pointer"
                             >
@@ -1851,7 +1855,7 @@ export default function FlyerBuilder({
       {inspectedItem && (
         <div
           className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setInspectedItem(null)}
+          onClick={() => setInspectedItemId(null)}
         >
           <div
             className={`w-full max-w-lg rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 ${cardBg}`}
@@ -1873,7 +1877,7 @@ export default function FlyerBuilder({
               </div>
               <button
                 type="button"
-                onClick={() => setInspectedItem(null)}
+                onClick={() => setInspectedItemId(null)}
                 aria-label="Close"
                 className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
               >
@@ -1886,7 +1890,7 @@ export default function FlyerBuilder({
                 <img
                   src={inspectedItem.imageUrl}
                   alt={inspectedItem.title}
-                  className="max-h-64 w-auto object-contain"
+                  className="max-h-60 w-auto object-contain"
                 />
               ) : (
                 <img
@@ -1908,26 +1912,76 @@ export default function FlyerBuilder({
             {(() => {
               const p = calcItemPricing(inspectedItem.regularPrice, inspectedItem.salePrice);
               return (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                  <div className="flex items-baseline gap-3">
+                <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <div className="text-xs font-bold text-slate-500">{copy.regularPrice}</div>
-                      <div className={`text-lg font-extrabold ${p.hasDiscount ? "line-through text-slate-400" : ""}`}>
-                        {formatCad(inspectedItem.regularPrice)}
-                      </div>
+                      <label className="block text-xs font-bold text-slate-500 mb-1">
+                        {copy.regularPrice}
+                      </label>
+                      <DecimalInput
+                        value={inspectedItem.regularPrice}
+                        emptyFallback={0}
+                        onCommit={(val) => {
+                          updateFlyer((prev) => ({
+                            ...prev,
+                            items: prev.items.map((it) =>
+                              it.id === inspectedItem.id ? { ...it, regularPrice: val } : it
+                            ),
+                          }));
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl border text-base font-bold ${inputBg}`}
+                      />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-[#C62828]">{copy.salePrice}</div>
-                      <div className="text-2xl font-black text-[#C62828]">
-                        {formatCad(inspectedItem.salePrice)}
-                      </div>
+                      <label className="block text-xs font-bold text-[#C62828] mb-1">
+                        {copy.salePrice}
+                      </label>
+                      <DecimalInput
+                        value={inspectedItem.salePrice}
+                        emptyFallback={inspectedItem.regularPrice}
+                        onCommit={(val) => {
+                          updateFlyer((prev) => ({
+                            ...prev,
+                            items: prev.items.map((it) =>
+                              it.id === inspectedItem.id ? { ...it, salePrice: val } : it
+                            ),
+                          }));
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl border-2 border-[#C62828] text-base font-black ${inputBg}`}
+                      />
                     </div>
                   </div>
-                  {p.hasDiscount && (
-                    <div className="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-[#2E7D32] dark:text-emerald-300 font-extrabold text-sm">
-                      {copy.youSave}: {formatCad(p.savings)} ({p.percentOff}% OFF)
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {p.hasDiscount && (
+                        <>
+                          <span className="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-[#2E7D32] dark:text-emerald-300 font-extrabold text-sm">
+                            {copy.youSave}: {formatCad(p.savings)} ({p.percentOff}% OFF)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => resetItemDiscount(inspectedItem.id)}
+                            className="px-3 py-1.5 rounded-xl border border-amber-500/60 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            {copy.resetDiscount}
+                          </button>
+                        </>
+                      )}
                     </div>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeFlyerItem(inspectedItem.id);
+                        setInspectedItemId(null);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {copy.removeItem}
+                    </button>
+                  </div>
                 </div>
               );
             })()}
