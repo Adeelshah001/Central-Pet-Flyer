@@ -1,17 +1,17 @@
 {
   "id": "flyer-1797651599338",
   "name": "Christmas & Holiday Sale",
-  "updatedAt": "2026-12-19T03:49:20.583Z",
+  "updatedAt": "2026-12-19T03:54:45.232Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "christmas",
-  "presetTitle": "Christmas & Holiday Sale",
+  "presetTitle": "Holidays Sale",
   "customTitle": "Betta fish sale!",
   "wordArtStyleId": "classic-blue",
   "subtitle": "Holiday Gifts & Essentials for Every Pet!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "dynamic-circular",
   "orientation": "portrait",
   "logoVariant": "parrot",
   "items": [
@@ -91,40 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-central-pet-small-medium-bird-cage",
-      "source": "drive",
-      "title": "Small/Medium Bird Cage",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 119.99,
-      "salePrice": 107.99,
-      "sizeOrSpec": "Small/Medium",
-      "highlights": [
-        "Comfortable, spacious room to perch, play, and move around",
-        "Sturdy wire construction built for long-lasting use",
-        "Removable tray for quick and simple cleanup",
-        "Great for finches, canaries, and small birds"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-small-medium-bird-cage.png"
-    },
-    {
-      "id": "drive-central-pet-convertible-top-bird-cage",
-      "source": "drive",
-      "title": "Convertible Top Bird Cage",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 499.99,
-      "salePrice": 449.99,
-      "sizeOrSpec": "Medium to Large Birds",
-      "highlights": [
-        "Open-top convertible design for extra playtime and interaction",
-        "Spacious interior with plenty of room to move and relax",
-        "Durable construction with a secure locking door",
-        "Pull-out tray and large doors for easy cleaning"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-convertible-top-bird-cage.png"
     },
     {
       "id": "drive-central-pet-medium-large-bird-cage",
