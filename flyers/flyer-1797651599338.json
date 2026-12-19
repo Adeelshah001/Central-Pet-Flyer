@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "Christmas & Holiday Sale",
-  "updatedAt": "2026-12-19T03:54:45.232Z",
+  "updatedAt": "2026-12-19T04:15:51.060Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "christmas",
@@ -11,9 +11,9 @@
   "subtitle": "Holiday Gifts & Essentials for Every Pet!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "dynamic-circular",
+  "layoutId": "mega-grid",
   "orientation": "portrait",
-  "logoVariant": "parrot",
+  "logoVariant": "full",
   "items": [
     {
       "id": "shopify-8975192260902",
@@ -98,8 +98,8 @@
       "title": "Medium/Large Bird Cage",
       "brand": "Central Pet",
       "category": "Bird",
-      "regularPrice": 149.99,
-      "salePrice": 134.99,
+      "regularPrice": 449.99,
+      "salePrice": 249.99,
       "sizeOrSpec": "Medium/Large",
       "highlights": [
         "Spacious interior for finches, canaries, and small birds",
@@ -116,7 +116,7 @@
       "brand": "Central Pet",
       "category": "Bird",
       "regularPrice": 129.99,
-      "salePrice": 116.99,
+      "salePrice": 59.99,
       "sizeOrSpec": "Small Birds",
       "highlights": [
         "Spacious design with multiple perches for active birds",
@@ -167,7 +167,7 @@
       "brand": "Marina",
       "category": "Aquatic",
       "regularPrice": 3.98,
-      "salePrice": 3.58,
+      "salePrice": 0.99,
       "sizeOrSpec": "25W, Standard Base, 1 Bulb",
       "highlights": [
         "Brilliant blue light highlights the natural colors of fish and decor",
@@ -200,8 +200,8 @@
       "title": "Spacious & Comfy Bird Cage (Cage Only)",
       "brand": "Central Pet",
       "category": "Bird",
-      "regularPrice": 239.96,
-      "salePrice": 215.96,
+      "regularPrice": 449.99,
+      "salePrice": 249.99,
       "sizeOrSpec": "Cage Only (Sold Separately)",
       "highlights": [
         "Spacious wire cage with plenty of room to move and stretch",
@@ -218,7 +218,7 @@
       "brand": "Central Pet",
       "category": "Bird",
       "regularPrice": 89.98,
-      "salePrice": 80.98,
+      "salePrice": 44.99,
       "sizeOrSpec": "Stand Only",
       "highlights": [
         "Sturdy stand built for long-lasting support",
@@ -286,7 +286,7 @@
       "brand": "Zoo Med",
       "category": "Reptile",
       "regularPrice": 34.99,
-      "salePrice": 31.49,
+      "salePrice": 9.99,
       "sizeOrSpec": "13W, 10.0 UVB (Desert)",
       "highlights": [
         "10.0 UVB output tailored for desert reptiles",
@@ -337,7 +337,7 @@
       "brand": "Boyu",
       "category": "Aquatic",
       "regularPrice": 3.98,
-      "salePrice": 3.58,
+      "salePrice": 0.99,
       "sizeOrSpec": "100 mm (4\")",
       "highlights": [
         "Fine mesh netting safely catches fish without harm",
@@ -354,7 +354,7 @@
       "brand": "Central Pet",
       "category": "Bird",
       "regularPrice": 1099.98,
-      "salePrice": 989.98,
+      "salePrice": 249.99,
       "sizeOrSpec": "30\" L x 22\" W x 53\" H (76 x 56 x 135 cm)",
       "highlights": [
         "Play top includes ladder, perch, and stainless steel food & water bowls",
@@ -388,7 +388,7 @@
       "brand": "Nature's Miracle",
       "category": "Cat",
       "regularPrice": 9.98,
-      "salePrice": 8.98,
+      "salePrice": 9.29,
       "sizeOrSpec": "567 g",
       "highlights": [
         "Neutralizes tough cat urine and feces litter box odors",
@@ -448,6 +448,33 @@
         "Simple drop-in placement with no setup required"
       ],
       "imageUrl": "/assets/products/drive-fluval-chi-grass-plant.png"
+    },
+    {
+      "id": "custom-1797653016968",
+      "source": "custom",
+      "title": "Bearded Dragon Starter Kit",
+      "brand": "Central Pet",
+      "category": "Reptile",
+      "regularPrice": 599.99,
+      "salePrice": 299.99,
+      "sizeOrSpec": "Large"
+    },
+    {
+      "id": "drive-zoo-med-reptivite-with-d3-2oz",
+      "source": "drive",
+      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (2 oz)",
+      "brand": "Zoo Med",
+      "category": "Reptile",
+      "regularPrice": 13.98,
+      "salePrice": 13.98,
+      "sizeOrSpec": "2 oz (56 g)",
+      "highlights": [
+        "Complete vitamin and mineral support with Vitamin D3",
+        "Ultrafine super-stick formula coats food easily",
+        "Supports calcium metabolism, strong bones, and immune health",
+        "Ideal for all reptiles and amphibians"
+      ],
+      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-2oz.png"
     }
   ]
 }
