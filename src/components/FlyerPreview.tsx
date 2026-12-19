@@ -148,39 +148,69 @@ function CircularHeroCard({
         <CircularSavingsFlag item={item} />
       </div>
 
-      <div className={`grid grid-cols-12 gap-1.5 items-center mt-1.5 ${tall ? "flex-1" : ""}`}>
-        <div className="col-span-5 flex flex-col justify-center">
-          {item.sizeOrSpec && (
-            <div className="text-[11px] font-semibold text-slate-600 mb-1 leading-snug">
-              {item.sizeOrSpec}
-            </div>
-          )}
-          {(() => {
-            const firstNote = item.highlights?.[0]?.trim();
-            const maxLen = tall ? 42 : 60;
-            if (!firstNote || firstNote.length > maxLen) return null;
-            return (
-              <p className="text-[10px] text-slate-600 leading-snug mb-1.5">
-                • {firstNote}
-              </p>
-            );
-          })()}
-          <div className="text-2xl sm:text-3xl font-black text-[#C62828] leading-none tracking-tight">
-            {formatCad(sale > 0 ? sale : reg)}
+      {tall ? (
+        <div className="flex-1 flex flex-col justify-between gap-1.5 mt-1.5">
+          <div className="flex items-center justify-center flex-1">
+            <ProductImage item={item} className="w-full h-36" />
           </div>
-          {hasDiscount && (
-            <div className="text-[11px] font-bold text-slate-500 mt-0.5">
-              Reg. <span className="line-through">{formatCad(reg)}</span>
+          <div>
+            {item.sizeOrSpec && (
+              <div className="text-[11px] font-semibold text-slate-600 mb-0.5 leading-snug">
+                {item.sizeOrSpec}
+              </div>
+            )}
+            {(() => {
+              const firstNote = item.highlights?.[0]?.trim();
+              if (!firstNote || firstNote.length > 48) return null;
+              return (
+                <p className="text-[10px] text-slate-600 leading-snug mb-1">
+                  • {firstNote}
+                </p>
+              );
+            })()}
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-2xl font-black text-[#C62828] leading-none tracking-tight">
+                {formatCad(sale > 0 ? sale : reg)}
+              </span>
+              {hasDiscount && (
+                <span className="text-[11px] font-bold text-slate-500">
+                  Reg. <span className="line-through">{formatCad(reg)}</span>
+                </span>
+              )}
             </div>
-          )}
+          </div>
         </div>
-        <div className="col-span-7 flex items-center justify-center">
-          <ProductImage
-            item={item}
-            className={tall ? "w-full h-44" : "w-full h-32"}
-          />
+      ) : (
+        <div className="grid grid-cols-12 gap-2 items-center mt-1.5">
+          <div className="col-span-6 min-w-0 flex flex-col justify-center">
+            {item.sizeOrSpec && (
+              <div className="text-[11px] font-semibold text-slate-600 mb-1 leading-snug">
+                {item.sizeOrSpec}
+              </div>
+            )}
+            {(() => {
+              const firstNote = item.highlights?.[0]?.trim();
+              if (!firstNote || firstNote.length > 60) return null;
+              return (
+                <p className="text-[10px] text-slate-600 leading-snug mb-1.5">
+                  • {firstNote}
+                </p>
+              );
+            })()}
+            <div className="text-2xl font-black text-[#C62828] leading-none tracking-tight">
+              {formatCad(sale > 0 ? sale : reg)}
+            </div>
+            {hasDiscount && (
+              <div className="text-[11px] font-bold text-slate-500 mt-0.5">
+                Reg. <span className="line-through">{formatCad(reg)}</span>
+              </div>
+            )}
+          </div>
+          <div className="col-span-6 flex items-center justify-center">
+            <ProductImage item={item} className="w-full h-32" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -626,6 +656,10 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
               ) : flyer.layoutId === "spotlight" ? (
                 (() => {
                   const item = pageItems[0];
+                  const { hasDiscount, percentOff } = calcItemPricing(
+                    item.regularPrice,
+                    item.salePrice
+                  );
                   return (
                     <div className="flyer-card-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center border-4 border-[#1565C0] rounded-2xl p-3 bg-gradient-to-br from-white to-sky-50">
                       <div className="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-center min-h-[240px]">
@@ -636,12 +670,24 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                           <span className="inline-block w-fit px-3 py-1 rounded-full bg-[#1565C0] text-white text-xs font-extrabold uppercase">
                             {item.brand} • {item.category}
                           </span>
-                          <img
-                            src="/assets/badges/badge-starburst-red.svg"
-                            alt="Sale"
-                            crossOrigin="anonymous"
-                            className="w-12 h-12 shrink-0"
-                          />
+                          <div className="relative w-[72px] h-[72px] shrink-0 flex items-center justify-center">
+                            <img
+                              src="/assets/badges/badge-starburst-red.svg"
+                              alt="Sale"
+                              crossOrigin="anonymous"
+                              className="w-full h-full object-contain"
+                            />
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-white font-black uppercase leading-none text-center">
+                              {hasDiscount ? (
+                                <>
+                                  <span className="text-base">{percentOff}%</span>
+                                  <span className="text-[10px] tracking-wide mt-0.5">OFF</span>
+                                </>
+                              ) : (
+                                <span className="text-xs tracking-wide">SALE</span>
+                              )}
+                            </div>
+                          </div>
                         </div>
                         <h2 className="text-2xl sm:text-3xl font-black text-[#111827] leading-tight">
                           {item.title}
