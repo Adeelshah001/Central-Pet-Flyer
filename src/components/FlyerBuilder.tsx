@@ -13,6 +13,7 @@ import {
   Languages,
   LogOut,
   Moon,
+  Pencil,
   Percent,
   Plus,
   Printer,
@@ -23,6 +24,8 @@ import {
   Sun,
   Trash2,
   Undo2,
+  Upload,
+  X,
 } from "lucide-react";
 import FlyerPreview from "./FlyerPreview";
 import {
@@ -54,6 +57,7 @@ import type {
 const MAX_ITEMS = 250;
 const LOCAL_STORAGE_KEY = "central_pet_saved_flyers_v1";
 const ACTIVE_DRAFT_KEY = "central_pet_active_draft_v1";
+const CUSTOM_ITEMS_KEY = "central_pet_custom_items_v1";
 
 interface FlyerBuilderProps {
   username: string;
@@ -116,6 +120,61 @@ function ItemThumb({
   );
 }
 
+function DecimalInput({
+  value,
+  emptyFallback,
+  onCommit,
+  className,
+}: {
+  value: number;
+  emptyFallback: number;
+  onCommit: (next: number) => void;
+  className: string;
+}) {
+  const [text, setText] = useState(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setText(String(value));
+    }
+  }, [value, focused]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={text}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        if (!/^\d*\.?\d*$/.test(raw)) return;
+        setText(raw);
+        if (raw !== "" && raw !== ".") {
+          const parsed = parseFloat(raw);
+          if (!Number.isNaN(parsed)) {
+            onCommit(roundMoney(parsed));
+          }
+        }
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const parsed = parseFloat(text);
+        if (text.trim() === "" || Number.isNaN(parsed)) {
+          const fallback = roundMoney(emptyFallback);
+          setText(String(fallback));
+          if (fallback !== value) onCommit(fallback);
+        } else {
+          const rounded = roundMoney(parsed);
+          setText(String(rounded));
+          if (rounded !== value) onCommit(rounded);
+        }
+      }}
+      className={className}
+    />
+  );
+}
+
 export default function FlyerBuilder({
   username,
   lang,
@@ -125,7 +184,12 @@ export default function FlyerBuilder({
   onSignOut,
 }: FlyerBuilderProps) {
   const copy = t(lang);
-  const catalog = useMemo(() => getMasterCatalog(), []);
+  const baseCatalog = useMemo(() => getMasterCatalog(), []);
+  const [customCatalog, setCustomCatalog] = useState<CatalogProduct[]>([]);
+  const catalog = useMemo(
+    () => [...customCatalog, ...baseCatalog],
+    [customCatalog, baseCatalog]
+  );
   const categories = useMemo(
     () => Array.from(new Set(catalog.map((c) => c.category))).sort(),
     [catalog]
@@ -146,8 +210,9 @@ export default function FlyerBuilder({
   // Catalog filters
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("ALL");
-  const [sourceFilter, setSourceFilter] = useState<"all" | "shopify" | "drive">("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "shopify" | "drive" | "custom">("all");
   const [showCustomForm, setShowCustomForm] = useState(false);
+  const [editingCustomId, setEditingCustomId] = useState<string | null>(null);
 
   // Custom item form state
   const [customName, setCustomName] = useState("");
@@ -157,22 +222,31 @@ export default function FlyerBuilder({
   const [customSale, setCustomSale] = useState("");
   const [customSpec, setCustomSpec] = useState("");
   const [customPhoto, setCustomPhoto] = useState("");
+  const [customPhotoName, setCustomPhotoName] = useState("");
 
-  // Blanket discount state
+  // Blanket discount & pricing page state
   const [discountMode, setDiscountMode] = useState<"percent" | "dollar">("percent");
   const [discountValue, setDiscountValue] = useState("20");
   const [pricingCols, setPricingCols] = useState(3);
   const [targetRow, setTargetRow] = useState(1);
   const [targetCol, setTargetCol] = useState(1);
+  const [pricingSearch, setPricingSearch] = useState("");
+  const [inspectedItem, setInspectedItem] = useState<FlyerItem | null>(null);
 
   // Direct PNG export state
   const previewRef = useRef<HTMLDivElement | null>(null);
   const [exportingPng, setExportingPng] = useState(false);
   const [pngMessage, setPngMessage] = useState("");
 
-  // Restore active draft on page refresh so progress is never lost
+  // Restore active draft & saved custom items on page refresh so progress is never lost
   useEffect(() => {
     try {
+      const savedCustomRaw = localStorage.getItem(CUSTOM_ITEMS_KEY);
+      const loadedCustom: CatalogProduct[] = savedCustomRaw ? JSON.parse(savedCustomRaw) : [];
+      const customMap = new Map<string, CatalogProduct>(
+        Array.isArray(loadedCustom) ? loadedCustom.map((item) => [item.id, item]) : []
+      );
+
       const raw = localStorage.getItem(ACTIVE_DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as {
@@ -183,6 +257,21 @@ export default function FlyerBuilder({
         };
         if (parsed.flyer && parsed.flyer.id) {
           setFlyer(parsed.flyer);
+          for (const it of parsed.flyer.items || []) {
+            if (it.source === "custom" && !customMap.has(it.id)) {
+              customMap.set(it.id, {
+                id: it.id,
+                source: "custom",
+                title: it.title,
+                brand: it.brand,
+                category: it.category,
+                regularPrice: it.regularPrice,
+                salePrice: it.salePrice,
+                sizeOrSpec: it.sizeOrSpec,
+                imageUrl: it.imageUrl,
+              });
+            }
+          }
           if (parsed.view === "home" || parsed.view === "editor") setView(parsed.view);
           if (parsed.step && [1, 2, 3, 4].includes(parsed.step)) setStep(parsed.step);
           if (parsed.pricingCols && parsed.pricingCols >= 2 && parsed.pricingCols <= 5) {
@@ -190,12 +279,23 @@ export default function FlyerBuilder({
           }
         }
       }
+      setCustomCatalog(Array.from(customMap.values()));
     } catch {
       // ignore corrupted storage
     } finally {
       setHydrated(true);
     }
   }, []);
+
+  // Auto-save custom catalog items
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CUSTOM_ITEMS_KEY, JSON.stringify(customCatalog));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [hydrated, customCatalog]);
 
   // Auto-save active draft on every change
   useEffect(() => {
@@ -411,9 +511,50 @@ export default function FlyerBuilder({
     }));
   }
 
+  function resetCustomForm() {
+    setEditingCustomId(null);
+    setCustomName("");
+    setCustomBrand("Central Pet");
+    setCustomCat("Bird");
+    setCustomReg("");
+    setCustomSale("");
+    setCustomSpec("");
+    setCustomPhoto("");
+    setCustomPhotoName("");
+    setShowCustomForm(false);
+  }
+
+  function startEditCustomItem(prod: CatalogProduct) {
+    setEditingCustomId(prod.id);
+    setCustomName(prod.title);
+    setCustomBrand(prod.brand || "Central Pet");
+    setCustomCat(prod.category || "Bird");
+    setCustomReg(String(prod.regularPrice));
+    setCustomSale(
+      prod.salePrice !== undefined && prod.salePrice !== prod.regularPrice
+        ? String(prod.salePrice)
+        : ""
+    );
+    setCustomSpec(prod.sizeOrSpec || "");
+    setCustomPhoto(prod.imageUrl || "");
+    setCustomPhotoName("");
+    setShowCustomForm(true);
+  }
+
+  function deleteCustomCatalogItem(id: string) {
+    setCustomCatalog((prev) => prev.filter((item) => item.id !== id));
+    if (flyer.items.some((item) => item.id === id)) {
+      removeFlyerItem(id);
+    }
+    if (editingCustomId === id) {
+      resetCustomForm();
+    }
+  }
+
   function handleCustomPhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCustomPhotoName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") setCustomPhoto(reader.result);
@@ -423,34 +564,88 @@ export default function FlyerBuilder({
 
   function handleAddCustomItem(e: React.FormEvent) {
     e.preventDefault();
-    if (!customName.trim() || flyer.items.length >= MAX_ITEMS) return;
+    if (!customName.trim()) return;
     const reg = roundMoney(parseFloat(customReg) || 0);
-    const sale = roundMoney(parseFloat(customSale) || reg);
-    const newItem: FlyerItem = {
-      id: `custom-${Date.now()}`,
+    const parsedSale = parseFloat(customSale);
+    const sale =
+      customSale.trim() !== "" && !Number.isNaN(parsedSale)
+        ? roundMoney(parsedSale)
+        : reg;
+
+    if (editingCustomId) {
+      const updatedProduct: CatalogProduct = {
+        id: editingCustomId,
+        source: "custom",
+        title: customName.trim(),
+        brand: customBrand.trim() || "Central Pet",
+        category: customCat,
+        regularPrice: reg,
+        salePrice: sale,
+        sizeOrSpec: customSpec.trim() || undefined,
+        imageUrl: customPhoto || undefined,
+      };
+      setCustomCatalog((prev) =>
+        prev.map((it) => (it.id === editingCustomId ? updatedProduct : it))
+      );
+      if (flyer.items.some((it) => it.id === editingCustomId)) {
+        updateFlyer((prev) => ({
+          ...prev,
+          items: prev.items.map((it) =>
+            it.id === editingCustomId
+              ? {
+                  ...it,
+                  title: updatedProduct.title,
+                  brand: updatedProduct.brand,
+                  category: updatedProduct.category,
+                  regularPrice: updatedProduct.regularPrice,
+                  salePrice: sale,
+                  sizeOrSpec: updatedProduct.sizeOrSpec,
+                  imageUrl: updatedProduct.imageUrl,
+                }
+              : it
+          ),
+        }));
+      }
+      resetCustomForm();
+      return;
+    }
+
+    const newId = `custom-${Date.now()}`;
+    const newCatalogProd: CatalogProduct = {
+      id: newId,
       source: "custom",
       title: customName.trim(),
       brand: customBrand.trim() || "Central Pet",
       category: customCat,
       regularPrice: reg,
       salePrice: sale,
-      sizeOrSpec: customSpec.trim(),
+      sizeOrSpec: customSpec.trim() || undefined,
       imageUrl: customPhoto || undefined,
     };
-    updateFlyer((prev) => {
-      const nextItems = [...prev.items, newItem];
-      return {
-        ...prev,
-        items: nextItems,
-        layoutId: recommendLayoutWithReason(nextItems).layoutId,
+    setCustomCatalog((prev) => [newCatalogProd, ...prev]);
+
+    if (flyer.items.length < MAX_ITEMS) {
+      const newItem: FlyerItem = {
+        id: newId,
+        source: "custom",
+        title: newCatalogProd.title,
+        brand: newCatalogProd.brand,
+        category: newCatalogProd.category,
+        regularPrice: reg,
+        salePrice: sale,
+        sizeOrSpec: newCatalogProd.sizeOrSpec,
+        imageUrl: newCatalogProd.imageUrl,
       };
-    });
-    setCustomName("");
-    setCustomReg("");
-    setCustomSale("");
-    setCustomSpec("");
-    setCustomPhoto("");
-    setShowCustomForm(false);
+      updateFlyer((prev) => {
+        const nextItems = [...prev.items, newItem];
+        return {
+          ...prev,
+          items: nextItems,
+          layoutId: recommendLayoutWithReason(nextItems).layoutId,
+        };
+      });
+    }
+    resetCustomForm();
   }
 
   function handleBlanketApply(
@@ -927,7 +1122,14 @@ export default function FlyerBuilder({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowCustomForm((s) => !s)}
+                    onClick={() => {
+                      if (showCustomForm) {
+                        resetCustomForm();
+                      } else {
+                        setEditingCustomId(null);
+                        setShowCustomForm(true);
+                      }
+                    }}
                     className="px-4 py-3 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-base flex items-center gap-2 cursor-pointer"
                   >
                     <Plus className="w-5 h-5" />
@@ -969,21 +1171,23 @@ export default function FlyerBuilder({
                   </select>
                   <input
                     required
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder={copy.customItemReg}
                     value={customReg}
-                    onChange={(e) => setCustomReg(e.target.value)}
+                    onChange={(e) => {
+                      if (/^\d*\.?\d*$/.test(e.target.value)) setCustomReg(e.target.value);
+                    }}
                     className={`px-3.5 py-2.5 rounded-xl border text-base ${inputBg}`}
                   />
                   <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder={copy.customItemSale}
                     value={customSale}
-                    onChange={(e) => setCustomSale(e.target.value)}
+                    onChange={(e) => {
+                      if (/^\d*\.?\d*$/.test(e.target.value)) setCustomSale(e.target.value);
+                    }}
                     className={`px-3.5 py-2.5 rounded-xl border text-base ${inputBg}`}
                   />
                   <input
@@ -992,16 +1196,61 @@ export default function FlyerBuilder({
                     onChange={(e) => setCustomSpec(e.target.value)}
                     className={`px-3.5 py-2.5 rounded-xl border text-base ${inputBg}`}
                   />
-                  <div className="sm:col-span-2 flex items-center gap-3">
-                    <label className="text-sm font-bold">{copy.customItemPhoto}:</label>
-                    <input type="file" accept="image/*" onChange={handleCustomPhotoUpload} />
+                  <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-bold">{copy.customItemPhoto}:</span>
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white font-bold text-sm shadow-xs cursor-pointer">
+                      <Upload className="w-4 h-4" />
+                      {customPhoto ? copy.changePhotoBtn : copy.choosePhotoBtn}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCustomPhotoUpload}
+                        className="sr-only"
+                      />
+                    </label>
+                    {customPhoto && (
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={customPhoto}
+                          alt="Preview"
+                          className="w-10 h-10 object-contain rounded-lg bg-white border border-slate-300 p-0.5"
+                        />
+                        {customPhotoName && (
+                          <span className="text-xs font-semibold text-slate-500 max-w-[140px] truncate">
+                            {customPhotoName}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCustomPhoto("");
+                            setCustomPhotoName("");
+                          }}
+                          aria-label="Remove photo"
+                          className="p-1 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="submit"
-                    className="py-2.5 px-4 rounded-xl bg-[#2E7D32] text-white font-extrabold text-base cursor-pointer"
-                  >
-                    {copy.addCustomSubmit}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {editingCustomId && (
+                      <button
+                        type="button"
+                        onClick={resetCustomForm}
+                        className="py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-sm cursor-pointer"
+                      >
+                        {copy.cancelEdit}
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-base cursor-pointer"
+                    >
+                      {editingCustomId ? copy.saveCustomSubmit : copy.addCustomSubmit}
+                    </button>
+                  </div>
                 </form>
               )}
 
@@ -1032,11 +1281,12 @@ export default function FlyerBuilder({
                 <select
                   value={sourceFilter}
                   onChange={(e) =>
-                    setSourceFilter(e.target.value as "all" | "shopify" | "drive")
+                    setSourceFilter(e.target.value as "all" | "shopify" | "drive" | "custom")
                   }
                   className={`px-4 py-3 rounded-xl border text-base font-semibold ${inputBg}`}
                 >
                   <option value="all">{copy.allSources} ({catalog.length})</option>
+                  <option value="custom">{copy.customSource} ({customCatalog.length})</option>
                   <option value="shopify">{copy.shopifySource}</option>
                   <option value="drive">{copy.driveSource}</option>
                 </select>
@@ -1052,6 +1302,7 @@ export default function FlyerBuilder({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[540px] overflow-y-auto pr-1">
                 {filteredCatalog.slice(0, 250).map((prod) => {
                   const isAdded = selectedIdSet.has(prod.id);
+                  const isCustom = prod.source === "custom";
                   return (
                     <div
                       key={prod.id}
@@ -1075,22 +1326,50 @@ export default function FlyerBuilder({
                         <div className="font-extrabold text-sm leading-snug line-clamp-2">
                           {prod.title}
                         </div>
+                        {prod.sizeOrSpec && (
+                          <div className="text-xs font-semibold text-slate-500 truncate">
+                            {prod.sizeOrSpec}
+                          </div>
+                        )}
                         <div className="font-black text-base text-[#1565C0] dark:text-sky-400 mt-0.5">
                           {formatCad(prod.regularPrice)}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => addCatalogProduct(prod)}
-                        disabled={!isAdded && flyer.items.length >= MAX_ITEMS}
-                        className={`px-3.5 py-2.5 rounded-xl font-extrabold text-sm shrink-0 cursor-pointer disabled:opacity-40 ${
-                          isAdded
-                            ? "bg-[#C62828] text-white"
-                            : "bg-[#1565C0] hover:bg-[#0D47A1] text-white"
-                        }`}
-                      >
-                        {isAdded ? copy.removeItem : copy.addItem}
-                      </button>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => addCatalogProduct(prod)}
+                          disabled={!isAdded && flyer.items.length >= MAX_ITEMS}
+                          className={`px-3.5 py-2 rounded-xl font-extrabold text-sm cursor-pointer disabled:opacity-40 ${
+                            isAdded
+                              ? "bg-[#C62828] text-white"
+                              : "bg-[#1565C0] hover:bg-[#0D47A1] text-white"
+                          }`}
+                        >
+                          {isAdded ? copy.removeItem : copy.addItem}
+                        </button>
+                        {isCustom && (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditCustomItem(prod)}
+                              title={copy.editItem}
+                              className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              {copy.editItem}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteCustomCatalogItem(prod.id)}
+                              title={copy.deleteCustomItem}
+                              className="p-1.5 rounded-lg border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -1247,6 +1526,30 @@ export default function FlyerBuilder({
                 </div>
               </div>
 
+              {/* Search selected items on Pricing page */}
+              {flyer.items.length > 0 && (
+                <div className="relative max-w-md">
+                  <Search className="w-5 h-5 absolute left-3.5 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    value={pricingSearch}
+                    onChange={(e) => setPricingSearch(e.target.value)}
+                    placeholder={copy.pricingSearchPlaceholder}
+                    className={`w-full pl-11 pr-9 py-2.5 rounded-xl border text-base ${inputBg}`}
+                  />
+                  {pricingSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setPricingSearch("")}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-2.5 p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Editable Item Grid with Image Previews + Reset Discount */}
               {flyer.items.length === 0 ? (
                 <p className="text-center text-slate-500 py-8">
@@ -1259,103 +1562,121 @@ export default function FlyerBuilder({
                     gridTemplateColumns: `repeat(${pricingCols}, minmax(0, 1fr))`,
                   }}
                 >
-                  {flyer.items.map((item, idx) => {
-                    const rowNum = Math.floor(idx / pricingCols) + 1;
-                    const colNum = (idx % pricingCols) + 1;
-                    const pricing = calcItemPricing(item.regularPrice, item.salePrice);
-                    return (
-                      <div
-                        key={item.id}
-                        className={`p-3 rounded-xl border flex flex-col gap-2 ${
-                          dark ? "border-slate-700 bg-slate-800/50" : "border-slate-200 bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
-                          <span>
-                            R{rowNum} • C{colNum}
-                          </span>
-                          {pricing.hasDiscount && (
+                  {flyer.items
+                    .map((item, idx) => ({ item, idx }))
+                    .filter(({ item }) => {
+                      const q = pricingSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        item.title.toLowerCase().includes(q) ||
+                        item.brand.toLowerCase().includes(q) ||
+                        item.category.toLowerCase().includes(q) ||
+                        (item.sizeOrSpec || "").toLowerCase().includes(q)
+                      );
+                    })
+                    .map(({ item, idx }) => {
+                      const rowNum = Math.floor(idx / pricingCols) + 1;
+                      const colNum = (idx % pricingCols) + 1;
+                      const pricing = calcItemPricing(item.regularPrice, item.salePrice);
+                      return (
+                        <div
+                          key={item.id}
+                          className={`p-3 rounded-xl border flex flex-col gap-2 ${
+                            dark ? "border-slate-700 bg-slate-800/50" : "border-slate-200 bg-slate-50"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
+                            <span>
+                              R{rowNum} • C{colNum}
+                            </span>
+                            {pricing.hasDiscount && (
+                              <button
+                                type="button"
+                                onClick={() => resetItemDiscount(item.id)}
+                                className="text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                {copy.resetDiscount}
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2.5">
                             <button
                               type="button"
-                              onClick={() => resetItemDiscount(item.id)}
-                              className="text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                              onClick={() => setInspectedItem(item)}
+                              title="View product details"
+                              className="shrink-0 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1565C0] hover:opacity-90 cursor-pointer"
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              {copy.resetDiscount}
+                              <ItemThumb
+                                imageUrl={item.imageUrl}
+                                category={item.category}
+                                title={item.title}
+                                sizeClass="w-14 h-14"
+                              />
                             </button>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[11px] font-bold text-slate-500 truncate">
+                                {item.brand}
+                              </div>
+                              <div className="font-extrabold text-sm leading-snug line-clamp-2">
+                                {item.title}
+                              </div>
+                              {item.sizeOrSpec && (
+                                <div className="text-xs font-semibold text-[#1565C0] dark:text-sky-400 truncate mt-0.5">
+                                  {item.sizeOrSpec}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[11px] font-bold text-slate-500">
+                                {copy.regularPrice}
+                              </label>
+                              <DecimalInput
+                                value={item.regularPrice}
+                                emptyFallback={0}
+                                onCommit={(val) => {
+                                  updateFlyer((prev) => ({
+                                    ...prev,
+                                    items: prev.items.map((it) =>
+                                      it.id === item.id ? { ...it, regularPrice: val } : it
+                                    ),
+                                  }));
+                                }}
+                                className={`w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold ${inputBg}`}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-bold text-[#C62828]">
+                                {copy.salePrice}
+                              </label>
+                              <DecimalInput
+                                value={item.salePrice}
+                                emptyFallback={item.regularPrice}
+                                onCommit={(val) => {
+                                  updateFlyer((prev) => ({
+                                    ...prev,
+                                    items: prev.items.map((it) =>
+                                      it.id === item.id ? { ...it, salePrice: val } : it
+                                    ),
+                                  }));
+                                }}
+                                className={`w-full px-2.5 py-1.5 rounded-lg border-2 border-[#C62828] text-sm font-black ${inputBg}`}
+                              />
+                            </div>
+                          </div>
+
+                          {pricing.hasDiscount && (
+                            <div className="text-xs font-extrabold text-[#2E7D32] dark:text-emerald-400">
+                              {copy.youSave}: {formatCad(pricing.savings)} ({pricing.percentOff}% OFF)
+                            </div>
                           )}
                         </div>
-
-                        <div className="flex items-center gap-2.5">
-                          <ItemThumb
-                            imageUrl={item.imageUrl}
-                            category={item.category}
-                            title={item.title}
-                            sizeClass="w-14 h-14"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-bold text-slate-500 truncate">
-                              {item.brand}
-                            </div>
-                            <div className="font-extrabold text-sm leading-snug line-clamp-2">
-                              {item.title}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-500">
-                              {copy.regularPrice}
-                            </label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={item.regularPrice}
-                              onChange={(e) => {
-                                const val = parseFloat(e.target.value) || 0;
-                                updateFlyer((prev) => ({
-                                  ...prev,
-                                  items: prev.items.map((it) =>
-                                    it.id === item.id ? { ...it, regularPrice: val } : it
-                                  ),
-                                }));
-                              }}
-                              className={`w-full px-2.5 py-1.5 rounded-lg border text-sm font-bold ${inputBg}`}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-bold text-[#C62828]">
-                              {copy.salePrice}
-                            </label>
-                            <input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={item.salePrice}
-                              onChange={(e) => {
-                                const val = parseFloat(e.target.value) || 0;
-                                updateFlyer((prev) => ({
-                                  ...prev,
-                                  items: prev.items.map((it) =>
-                                    it.id === item.id ? { ...it, salePrice: val } : it
-                                  ),
-                                }));
-                              }}
-                              className={`w-full px-2.5 py-1.5 rounded-lg border-2 border-[#C62828] text-sm font-black ${inputBg}`}
-                            />
-                          </div>
-                        </div>
-
-                        {pricing.hasDiscount && (
-                          <div className="text-xs font-extrabold text-[#2E7D32] dark:text-emerald-400">
-                            {copy.youSave}: {formatCad(pricing.savings)} ({pricing.percentOff}% OFF)
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               )}
             </section>
@@ -1525,6 +1846,93 @@ export default function FlyerBuilder({
             )}
           </div>
         </main>
+      )}
+
+      {inspectedItem && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setInspectedItem(null)}
+        >
+          <div
+            className={`w-full max-w-lg rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 ${cardBg}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                  {inspectedItem.brand} • {inspectedItem.category}
+                </div>
+                <h3 className="text-xl font-black leading-snug mt-0.5">
+                  {inspectedItem.title}
+                </h3>
+                {inspectedItem.sizeOrSpec && (
+                  <div className="text-sm font-bold text-[#1565C0] dark:text-sky-400 mt-1">
+                    {inspectedItem.sizeOrSpec}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectedItem(null)}
+                aria-label="Close"
+                className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex justify-center bg-white rounded-xl border border-slate-200 p-4">
+              {inspectedItem.imageUrl ? (
+                <img
+                  src={inspectedItem.imageUrl}
+                  alt={inspectedItem.title}
+                  className="max-h-64 w-auto object-contain"
+                />
+              ) : (
+                <img
+                  src={CATEGORY_ICONS[inspectedItem.category] || CATEGORY_ICONS.Other}
+                  alt={inspectedItem.category}
+                  className="w-28 h-28 object-contain"
+                />
+              )}
+            </div>
+
+            {inspectedItem.highlights && inspectedItem.highlights.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1 text-sm text-slate-600 dark:text-slate-300">
+                {inspectedItem.highlights.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+            )}
+
+            {(() => {
+              const p = calcItemPricing(inspectedItem.regularPrice, inspectedItem.salePrice);
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-baseline gap-3">
+                    <div>
+                      <div className="text-xs font-bold text-slate-500">{copy.regularPrice}</div>
+                      <div className={`text-lg font-extrabold ${p.hasDiscount ? "line-through text-slate-400" : ""}`}>
+                        {formatCad(inspectedItem.regularPrice)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-[#C62828]">{copy.salePrice}</div>
+                      <div className="text-2xl font-black text-[#C62828]">
+                        {formatCad(inspectedItem.salePrice)}
+                      </div>
+                    </div>
+                  </div>
+                  {p.hasDiscount && (
+                    <div className="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-[#2E7D32] dark:text-emerald-300 font-extrabold text-sm">
+                      {copy.youSave}: {formatCad(p.savings)} ({p.percentOff}% OFF)
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
       )}
     </div>
   );
