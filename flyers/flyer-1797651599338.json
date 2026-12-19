@@ -1,0 +1,487 @@
+{
+  "id": "flyer-1797651599338",
+  "name": "Christmas & Holiday Sale",
+  "updatedAt": "2026-12-19T03:49:20.583Z",
+  "updatedBy": "qasimshah",
+  "eventMode": "preset",
+  "presetId": "christmas",
+  "presetTitle": "Christmas & Holiday Sale",
+  "customTitle": "Betta fish sale!",
+  "wordArtStyleId": "classic-blue",
+  "subtitle": "Holiday Gifts & Essentials for Every Pet!",
+  "dateRange": "",
+  "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
+  "layoutId": "mega-grid",
+  "orientation": "portrait",
+  "logoVariant": "parrot",
+  "items": [
+    {
+      "id": "shopify-8975192260902",
+      "source": "shopify",
+      "title": "- SeaPora Betta 1.5 Gal Tank 3 Place (12x6x6)",
+      "brand": "Central Pet Inc.",
+      "category": "Aquatic",
+      "regularPrice": 44.99,
+      "salePrice": 40.49,
+      "sizeOrSpec": "",
+      "imageUrl": "/assets/products/shopify-8975192260902.png"
+    },
+    {
+      "id": "shopify-8975189311782",
+      "source": "shopify",
+      "title": "- SeaPora Betta 1 Gal Tank 2 Place (8x4.75x8.25)",
+      "brand": "Central Pet Inc.",
+      "category": "Aquatic",
+      "regularPrice": 34.99,
+      "salePrice": 31.49,
+      "sizeOrSpec": "",
+      "imageUrl": "/assets/products/shopify-8975189311782.png"
+    },
+    {
+      "id": "shopify-8963526721830",
+      "source": "shopify",
+      "title": "-Aqueon BettaBow LED SmartClean Aquarium 2.5GAL",
+      "brand": "Aqueon",
+      "category": "Aquatic",
+      "regularPrice": 79.99,
+      "salePrice": 71.99,
+      "sizeOrSpec": "White",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/73938_2.jpg?v=1706472651"
+    },
+    {
+      "id": "shopify-8888704860454",
+      "source": "shopify",
+      "title": "Marina Betta Decorative Marbles, Clear 50 pieces",
+      "brand": "Marina",
+      "category": "Aquatic",
+      "regularPrice": 3.49,
+      "salePrice": 3.14,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/12709_MA_BetGlasBeaWhite_PKGF_NA.jpg?v=1701797248"
+    },
+    {
+      "id": "shopify-8899552936230",
+      "source": "shopify",
+      "title": "Fluval Betta Bloodworms 5g (0.18oz)",
+      "brand": "Fluval",
+      "category": "Aquatic",
+      "regularPrice": 5.99,
+      "salePrice": 5.39,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/14840_pacaking.webp?v=1702057230"
+    },
+    {
+      "id": "shopify-8888633295142",
+      "source": "shopify",
+      "title": "Nutrafin Bug Bites Betta Formula 30g (1oz) tin",
+      "brand": "Nutrafin",
+      "category": "Aquatic",
+      "regularPrice": 4.49,
+      "salePrice": 4.04,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Nutrafin-A6348-BugBitesBettaFormula-7F-Canada.jpg?v=1701441696"
+    },
+    {
+      "id": "shopify-8883624509734",
+      "source": "shopify",
+      "title": "Marina Betta Shaker Pellets - 2.5 g (0.09 oz)",
+      "brand": "Marina",
+      "category": "Aquatic",
+      "regularPrice": 3.49,
+      "salePrice": 3.14,
+      "sizeOrSpec": "",
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
+    },
+    {
+      "id": "drive-central-pet-small-medium-bird-cage",
+      "source": "drive",
+      "title": "Small/Medium Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 119.99,
+      "salePrice": 107.99,
+      "sizeOrSpec": "Small/Medium",
+      "highlights": [
+        "Comfortable, spacious room to perch, play, and move around",
+        "Sturdy wire construction built for long-lasting use",
+        "Removable tray for quick and simple cleanup",
+        "Great for finches, canaries, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-small-medium-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-convertible-top-bird-cage",
+      "source": "drive",
+      "title": "Convertible Top Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 499.99,
+      "salePrice": 449.99,
+      "sizeOrSpec": "Medium to Large Birds",
+      "highlights": [
+        "Open-top convertible design for extra playtime and interaction",
+        "Spacious interior with plenty of room to move and relax",
+        "Durable construction with a secure locking door",
+        "Pull-out tray and large doors for easy cleaning"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-convertible-top-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-medium-large-bird-cage",
+      "source": "drive",
+      "title": "Medium/Large Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 149.99,
+      "salePrice": 134.99,
+      "sizeOrSpec": "Medium/Large",
+      "highlights": [
+        "Spacious interior for finches, canaries, and small birds",
+        "Sturdy wire construction with secure latches",
+        "Removable tray and grate for quick cleanup",
+        "Includes perches and feeders for everyday use"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-medium-large-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-small-bird-cage-multi-perch",
+      "source": "drive",
+      "title": "Small Bird Cage with Multiple Perches",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 129.99,
+      "salePrice": 116.99,
+      "sizeOrSpec": "Small Birds",
+      "highlights": [
+        "Spacious design with multiple perches for active birds",
+        "Sturdy wire construction with secure latches",
+        "Pull-out tray for quick and easy cleaning",
+        "Perfect for finches, canaries, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-small-bird-cage-multi-perch.png"
+    },
+    {
+      "id": "drive-central-pet-arched-top-small-bird-cage",
+      "source": "drive",
+      "title": "Arched Top Small Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 99.99,
+      "salePrice": 89.99,
+      "sizeOrSpec": "Small Birds",
+      "highlights": [
+        "Arched top design gives small birds a cozy, secure space",
+        "Sturdy wire construction with secure latches",
+        "Removable tray and feeders for quick cleanup",
+        "Ideal for finches, canaries, budgies, and small birds"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-arched-top-small-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-premium-bird-cage-with-stand-cage",
+      "source": "drive",
+      "title": "Premium Bird Cage (Cage Only)",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 159.98,
+      "salePrice": 143.98,
+      "sizeOrSpec": "Cage Only (Matching Stand Sold Separately)",
+      "highlights": [
+        "Generous interior space for birds to move, stretch, and play",
+        "Strong wire construction built to last",
+        "Large front door with secure latch for easy feeding and cleaning",
+        "Pull-out tray and food cups for hassle-free maintenance"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-with-stand-cage.png"
+    },
+    {
+      "id": "drive-marina-aquarium-light-bulb-blue-25w",
+      "source": "drive",
+      "title": "Marina Aquarium Light Bulb Blue 25W",
+      "brand": "Marina",
+      "category": "Aquatic",
+      "regularPrice": 3.98,
+      "salePrice": 3.58,
+      "sizeOrSpec": "25W, Standard Base, 1 Bulb",
+      "highlights": [
+        "Brilliant blue light highlights the natural colors of fish and decor",
+        "Simulates natural underwater environments",
+        "Reliable, long-lasting aquarium illumination",
+        "Ideal for both freshwater and marine aquariums"
+      ],
+      "imageUrl": "/assets/products/drive-marina-aquarium-light-bulb-blue-25w.png"
+    },
+    {
+      "id": "drive-central-pet-spacious-comfy-bird-cage-stand",
+      "source": "drive",
+      "title": "Bird Cage Metal Stand with Locking Wheels",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 239.96,
+      "salePrice": 215.96,
+      "sizeOrSpec": "Stand Only (Sold Separately)",
+      "highlights": [
+        "Sturdy metal stand provides stable height for your bird cage",
+        "Locking wheels for easy movement and secure placement",
+        "Pairs with the Spacious & Comfy Bird Cage",
+        "75% off limited-time in-store offer"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-spacious-comfy-bird-cage-stand.png"
+    },
+    {
+      "id": "drive-central-pet-spacious-comfy-bird-cage",
+      "source": "drive",
+      "title": "Spacious & Comfy Bird Cage (Cage Only)",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 239.96,
+      "salePrice": 215.96,
+      "sizeOrSpec": "Cage Only (Sold Separately)",
+      "highlights": [
+        "Spacious wire cage with plenty of room to move and stretch",
+        "Deep pull-out tray for quick and easy cleaning",
+        "Sturdy wire construction with secure latches",
+        "75% off limited-time in-store offer"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-spacious-comfy-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-premium-bird-cage-stand",
+      "source": "drive",
+      "title": "Premium Bird Cage Stand",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 89.98,
+      "salePrice": 80.98,
+      "sizeOrSpec": "Stand Only",
+      "highlights": [
+        "Sturdy stand built for long-lasting support",
+        "Designed to pair with the Central Pet Premium Bird Cage",
+        "Elevates cage for convenient feeding and viewing",
+        "50% off in-store special offer"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-stand.png"
+    },
+    {
+      "id": "drive-central-pet-classic-bird-cage",
+      "source": "drive",
+      "title": "Classic Bird Cage",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 59.98,
+      "salePrice": 53.98,
+      "sizeOrSpec": "Small Birds",
+      "highlights": [
+        "Ideal for parakeets, cockatiels, lovebirds, and similar birds",
+        "Includes sturdy wooden perch for resting and exercise",
+        "Pull-out bottom tray for quick, hassle-free cleaning",
+        "Strong wire construction for everyday safety and durability"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-classic-bird-cage.png"
+    },
+    {
+      "id": "drive-central-pet-premium-bird-cage-spacious",
+      "source": "drive",
+      "title": "Premium Bird Cage (Spacious Home)",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 499.98,
+      "salePrice": 449.98,
+      "sizeOrSpec": "Parakeets, Cockatiels & Lovebirds",
+      "highlights": [
+        "Ample interior room to move, stretch, and play",
+        "Large front door with secure latches for easy access",
+        "Multiple wooden perches placed for resting and exercise",
+        "Pull-out bottom tray makes cleaning quick and easy"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-spacious.png"
+    },
+    {
+      "id": "drive-exo-terra-analog-thermometer-pt2465",
+      "source": "drive",
+      "title": "Exo Terra Analog Terrarium Thermometer",
+      "brand": "Exo Terra",
+      "category": "Reptile",
+      "regularPrice": 9.98,
+      "salePrice": 8.98,
+      "sizeOrSpec": "PT2465, Analog",
+      "highlights": [
+        "Color-coded scale for quick temperature checks",
+        "Accurate, reliable analog monitoring for terrariums",
+        "Helps maintain ideal habitat temperatures for all reptiles",
+        "Compact design installs easily in any enclosure"
+      ],
+      "imageUrl": "/assets/products/drive-exo-terra-analog-thermometer-pt2465.png"
+    },
+    {
+      "id": "drive-zoo-med-reptisun-10-0-uvb-13w",
+      "source": "drive",
+      "title": "Zoo Med ReptiSun 10.0 UVB Fluorescent Lamp (13W)",
+      "brand": "Zoo Med",
+      "category": "Reptile",
+      "regularPrice": 34.99,
+      "salePrice": 31.49,
+      "sizeOrSpec": "13W, 10.0 UVB (Desert)",
+      "highlights": [
+        "10.0 UVB output tailored for desert reptiles",
+        "Promotes calcium absorption and helps prevent metabolic bone disease",
+        "Ideal for bearded dragons and other desert lizards",
+        "Simulates natural sunlight to support reptile vitality"
+      ],
+      "imageUrl": "/assets/products/drive-zoo-med-reptisun-10-0-uvb-13w.png"
+    },
+    {
+      "id": "drive-python-no-spill-clean-and-fill-25ft",
+      "source": "drive",
+      "title": "Python No Spill Clean and Fill Aquarium Maintenance System",
+      "brand": "Python",
+      "category": "Aquatic",
+      "regularPrice": 129.98,
+      "salePrice": 116.98,
+      "sizeOrSpec": "25 ft (7.5 m) Complete System",
+      "highlights": [
+        "Complete aquarium water changer and gravel washer system",
+        "Siphons and fills directly from your sink with no buckets or spills",
+        "Non-electric; operates on normal faucet water pressure",
+        "Includes 25 ft hose, gravel washer, and faucet adapter"
+      ],
+      "imageUrl": "/assets/products/drive-python-no-spill-clean-and-fill-25ft.png"
+    },
+    {
+      "id": "drive-boyu-fish-net-5-inch",
+      "source": "drive",
+      "title": "Boyu Aquarium Fish Net (5 inch)",
+      "brand": "Boyu",
+      "category": "Aquatic",
+      "regularPrice": 5.98,
+      "salePrice": 5.38,
+      "sizeOrSpec": "125 mm (5\")",
+      "highlights": [
+        "Fine mesh netting safely catches fish without harm",
+        "Strong, durable frame built to last",
+        "Lightweight and easy to handle",
+        "Ideal for aquariums, ponds, and routine tank care"
+      ],
+      "imageUrl": "/assets/products/drive-boyu-fish-net-5-inch.png"
+    },
+    {
+      "id": "drive-boyu-fish-net-4-inch",
+      "source": "drive",
+      "title": "Boyu Aquarium Fish Net (4 inch)",
+      "brand": "Boyu",
+      "category": "Aquatic",
+      "regularPrice": 3.98,
+      "salePrice": 3.58,
+      "sizeOrSpec": "100 mm (4\")",
+      "highlights": [
+        "Fine mesh netting safely catches fish without harm",
+        "Strong, durable frame built to last",
+        "Lightweight and easy to handle",
+        "Ideal for aquariums, ponds, and routine tank care"
+      ],
+      "imageUrl": "/assets/products/drive-boyu-fish-net-4-inch.png"
+    },
+    {
+      "id": "drive-central-pet-premium-bird-cage-with-play-top",
+      "source": "drive",
+      "title": "Premium Bird Cage with Play Top",
+      "brand": "Central Pet",
+      "category": "Bird",
+      "regularPrice": 1099.98,
+      "salePrice": 989.98,
+      "sizeOrSpec": "30\" L x 22\" W x 53\" H (76 x 56 x 135 cm)",
+      "highlights": [
+        "Play top includes ladder, perch, and stainless steel food & water bowls",
+        "Spacious interior gives birds room to move, play, and stretch",
+        "Durable powder-coated metal construction for strength and safety",
+        "Slide-out bottom tray makes cleaning quick and hassle-free"
+      ],
+      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-with-play-top.png"
+    },
+    {
+      "id": "drive-pedi-paws-cordless-pet-nail-trimmer",
+      "source": "drive",
+      "title": "Pedi Paws Cordless Pet Nail Trimmer",
+      "brand": "Pedi Paws",
+      "category": "Dog",
+      "regularPrice": 19.99,
+      "salePrice": 17.99,
+      "sizeOrSpec": "Battery Powered (Cordless)",
+      "highlights": [
+        "Rotating emery bands gently file nails without cracking or splintering",
+        "Quiet, low-vibration motor helps keep pets calm",
+        "Built-in chamber traps nail dust for a cleaner trim",
+        "Cordless battery-powered design (90% off)"
+      ],
+      "imageUrl": "/assets/products/drive-pedi-paws-cordless-pet-nail-trimmer.png"
+    },
+    {
+      "id": "drive-natures-miracle-litter-deodorising-powder-567g",
+      "source": "drive",
+      "title": "Nature's Miracle Litter Deodorising Powder",
+      "brand": "Nature's Miracle",
+      "category": "Cat",
+      "regularPrice": 9.98,
+      "salePrice": 8.98,
+      "sizeOrSpec": "567 g",
+      "highlights": [
+        "Neutralizes tough cat urine and feces litter box odors",
+        "Works with all types of cat litter",
+        "Great for multi-cat homes",
+        "Easy sprinkle-in application keeps litter areas fresher longer"
+      ],
+      "imageUrl": "/assets/products/drive-natures-miracle-litter-deodorising-powder-567g.png"
+    },
+    {
+      "id": "drive-tetra-whisper-filter-cartridge-large-3-pack",
+      "source": "drive",
+      "title": "Tetra Whisper Large Filter Cartridges",
+      "brand": "Tetra",
+      "category": "Aquatic",
+      "regularPrice": 23.98,
+      "salePrice": 21.58,
+      "sizeOrSpec": "Large, 3-Pack",
+      "highlights": [
+        "Removes odor and discoloration for clean, clear tank water",
+        "Ready to use right out of the package with no rinsing needed",
+        "Replaces Tetra Whisper Large filter cartridges",
+        "Easy monthly replacement for healthier aquariums"
+      ],
+      "imageUrl": "/assets/products/drive-tetra-whisper-filter-cartridge-large-3-pack.png"
+    },
+    {
+      "id": "drive-urine-off-dog-puppy-formula-473ml",
+      "source": "drive",
+      "title": "Urine Off Dog & Puppy Formula Stain & Odour Remover",
+      "brand": "Urine Off",
+      "category": "Dog",
+      "regularPrice": 9.98,
+      "salePrice": 8.98,
+      "sizeOrSpec": "473 mL (16 oz)",
+      "highlights": [
+        "Veterinarian-recommended formula breaks down old and new urine stains",
+        "Helps speed up puppy house training",
+        "Carpet injector cap penetrates deep into fibers",
+        "USDA Certified biobased and non-toxic around people and pets"
+      ],
+      "imageUrl": "/assets/products/drive-urine-off-dog-puppy-formula-473ml.png"
+    },
+    {
+      "id": "drive-fluval-chi-grass-plant",
+      "source": "drive",
+      "title": "Fluval Chi Aquarium Grass Plant",
+      "brand": "Fluval",
+      "category": "Aquatic",
+      "regularPrice": 13.98,
+      "salePrice": 12.58,
+      "sizeOrSpec": "",
+      "highlights": [
+        "Realistic grass design adds a natural look to any aquarium",
+        "Zero maintenance—no trimming or watering needed",
+        "Non-toxic materials safe for fish and shrimp",
+        "Simple drop-in placement with no setup required"
+      ],
+      "imageUrl": "/assets/products/drive-fluval-chi-grass-plant.png"
+    }
+  ]
+}
