@@ -151,19 +151,20 @@ function CircularHeroCard({
       <div className={`grid grid-cols-12 gap-1.5 items-center mt-1.5 ${tall ? "flex-1" : ""}`}>
         <div className="col-span-5 flex flex-col justify-center">
           {item.sizeOrSpec && (
-            <div className="text-[10px] font-bold text-slate-600 mb-1 line-clamp-2">
-              • {item.sizeOrSpec}
+            <div className="text-[11px] font-semibold text-slate-600 mb-1 leading-snug">
+              {item.sizeOrSpec}
             </div>
           )}
-          {item.highlights && item.highlights.length > 0 && (
-            <ul className="text-[10px] text-slate-600 space-y-0.5 mb-1 list-disc pl-3.5">
-              {item.highlights.slice(0, 2).map((h, i) => (
-                <li key={i} className="line-clamp-1">
-                  {h}
-                </li>
-              ))}
-            </ul>
-          )}
+          {(() => {
+            const firstNote = item.highlights?.[0]?.trim();
+            const maxLen = tall ? 42 : 60;
+            if (!firstNote || firstNote.length > maxLen) return null;
+            return (
+              <p className="text-[10px] text-slate-600 leading-snug mb-1.5">
+                • {firstNote}
+              </p>
+            );
+          })()}
           <div className="text-2xl sm:text-3xl font-black text-[#C62828] leading-none tracking-tight">
             {formatCad(sale > 0 ? sale : reg)}
           </div>

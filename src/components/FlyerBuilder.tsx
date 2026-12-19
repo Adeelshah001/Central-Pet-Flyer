@@ -360,10 +360,7 @@ export default function FlyerBuilder({
       brand: prod.brand,
       category: prod.category,
       regularPrice: prod.regularPrice,
-      salePrice:
-        prod.salePrice && prod.salePrice < prod.regularPrice
-          ? prod.salePrice
-          : prod.regularPrice,
+      salePrice: prod.regularPrice,
       sizeOrSpec: prod.sizeOrSpec,
       highlights: prod.highlights,
       imageUrl: prod.imageUrl,
@@ -387,6 +384,15 @@ export default function FlyerBuilder({
         layoutId: recommendLayoutWithReason(nextItems).layoutId,
       };
     });
+  }
+
+  function removeAllItems() {
+    if (flyer.items.length === 0) return;
+    updateFlyer((prev) => ({
+      ...prev,
+      items: [],
+      layoutId: recommendLayoutWithReason([]).layoutId,
+    }));
   }
 
   function resetItemDiscount(id: string) {
@@ -531,7 +537,9 @@ export default function FlyerBuilder({
                 {copy.appTitle}
               </div>
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Made by Adeel • {copy.flyerAlwaysEnglish} • {username}
+                {lang === "ur"
+                  ? `Made by Adeel • ${copy.flyerAlwaysEnglish} • ${username}`
+                  : `Made by Adeel • ${username}`}
               </div>
             </div>
           </div>
@@ -907,14 +915,25 @@ export default function FlyerBuilder({
                     {flyer.items.length} / {MAX_ITEMS}
                   </span>
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowCustomForm((s) => !s)}
-                  className="px-4 py-3 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-base flex items-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-5 h-5" />
-                  {copy.addCustomItemBtn}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={removeAllItems}
+                    disabled={flyer.items.length === 0}
+                    className="px-4 py-3 rounded-xl border-2 border-red-600/40 bg-red-600/10 hover:bg-red-600/20 text-red-700 dark:text-red-300 font-extrabold text-base flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                    {copy.removeAll}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomForm((s) => !s)}
+                    className="px-4 py-3 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-base flex items-center gap-2 cursor-pointer"
+                  >
+                    <Plus className="w-5 h-5" />
+                    {copy.addCustomItemBtn}
+                  </button>
+                </div>
               </div>
 
               {showCustomForm && (
