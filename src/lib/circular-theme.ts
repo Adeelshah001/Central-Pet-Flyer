@@ -233,3 +233,67 @@ export function formatCircularPrice(amount: number): string {
   }
   return `$${safe.toFixed(2)}`;
 }
+
+/**
+ * Cleans leading dashes/bullets and, if a product title runs long for a flyer cell,
+ * creates a logical, readable short title without ever chopping words or adding "...".
+ */
+export function formatFlyerTitle(
+  rawTitle: string,
+  options?: { spec?: string; maxChars?: number }
+): string {
+  let title = rawTitle
+    .replace(/^[\s\-–—•]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const maxChars = options?.maxChars ?? 46;
+  if (title.length <= maxChars) return title;
+
+  const specLower = (options?.spec || "").toLowerCase();
+
+  // 1. Strip parentheticals that duplicate the spec line or only add extra measurement details
+  title = title
+    .replace(/\s*\(([^)]+)\)/g, (match, inner: string) => {
+      const innerClean = inner.trim().toLowerCase();
+      const isDuplicateSpec =
+        specLower.length > 0 && innerClean.length >= 2 && specLower.includes(innerClean);
+      const isMeasurement = /\d/.test(innerClean) || /\b(oz|ml|g|kg|lb|lbs|cm|mm|in|gal|w|pack|pcs|ct)\b/i.test(innerClean);
+      return isDuplicateSpec || isMeasurement ? "" : match;
+    })
+    .replace(/\s+/g, " ")
+    .replace(/[\s,\-–—]+$/, "")
+    .trim();
+
+  if (title.length <= maxChars) return title;
+
+  // 2. Apply logical retail shortenings step-by-step until it fits cleanly
+  const rules: [RegExp, string][] = [
+    [/\s+and\s+/gi, " & "],
+    [/\bpieces\b/gi, "pcs"],
+    [/\bounces\b/gi, "oz"],
+    [/\bgallons?\b/gi, "Gal"],
+    [/\bAquarium Maintenance System\b/gi, "Aquarium System"],
+    [/\bMaintenance System\b/gi, "System"],
+    [/\bUVB\s+Fluorescent\s+Lamp\b/gi, "UVB Lamp"],
+    [/\bFluorescent\s+Lamp\b/gi, "Lamp"],
+    [/\bReplacement\s+/gi, ""],
+    [/\bFormula\s+/gi, ""],
+    [/\bDecorative\s+/gi, ""],
+    [/\bAutomatic\s+/gi, "Auto "],
+    [/\bTemperature\b/gi, "Temp."],
+    [/\s+tin$/i, ""],
+  ];
+
+  for (const [pattern, replacement] of rules) {
+    if (title.length <= maxChars) break;
+    title = title
+      .replace(pattern, replacement)
+      .replace(/\s+/g, " ")
+      .replace(/,\s*,/g, ",")
+      .replace(/[\s,\-–—]+$/, "")
+      .trim();
+  }
+
+  return title;
+}

@@ -3,6 +3,7 @@
 import { calcItemPricing } from "@/lib/catalog";
 import {
   formatCircularPrice,
+  formatFlyerTitle,
   getCircularTheme,
   type CircularTheme,
 } from "@/lib/circular-theme";
@@ -30,10 +31,6 @@ function balancePages<T>(items: T[], maxPerPage: number): T[][] {
   return pages;
 }
 
-function cleanProductTitle(raw: string): string {
-  return raw.replace(/^[\s\-–—•]+/, "").trim();
-}
-
 function cleanSpecText(raw?: string): string {
   if (!raw) return "";
   let s = raw.trim();
@@ -51,29 +48,29 @@ function getResponsiveTitleSize(
   stacked: boolean
 ): string {
   if (wide || isSquareDensity(density)) {
-    if (titleLen > 52) return "text-[10.5px] leading-[1.12]";
-    if (titleLen > 36) return "text-[11.5px] leading-[1.14]";
+    if (titleLen > 52) return "text-[10.8px] leading-[1.13]";
+    if (titleLen > 36) return "text-[11.8px] leading-[1.15]";
     return "text-[12.5px] leading-[1.16]";
   }
   if (stacked) {
-    if (titleLen > 54) return "text-[9.2px] leading-[1.12]";
-    if (titleLen > 36) return "text-[10px] leading-[1.14]";
+    if (titleLen > 50) return "text-[9.5px] leading-[1.13]";
+    if (titleLen > 34) return "text-[10.2px] leading-[1.14]";
     return "text-[11px] leading-[1.15]";
   }
   if (spacious) {
-    if (titleLen > 52) return "text-[9.2px] leading-[1.12]";
-    if (titleLen > 36) return "text-[10px] leading-[1.14]";
+    if (titleLen > 50) return "text-[9.5px] leading-[1.13]";
+    if (titleLen > 34) return "text-[10.2px] leading-[1.14]";
     return "text-[11px] leading-[1.16]";
   }
   if (density === "compact") {
-    if (titleLen > 52) return "text-[7.8px] leading-[1.1]";
-    if (titleLen > 36) return "text-[8.4px] leading-[1.12]";
-    return "text-[9.2px] leading-[1.14]";
+    if (titleLen > 46) return "text-[8.5px] leading-[1.11]";
+    if (titleLen > 32) return "text-[9px] leading-[1.13]";
+    return "text-[9.6px] leading-[1.14]";
   }
   // cover & split horizontal
-  if (titleLen > 52) return "text-[8.2px] leading-[1.12]";
-  if (titleLen > 36) return "text-[8.8px] leading-[1.13]";
-  return "text-[9.8px] leading-[1.15]";
+  if (titleLen > 46) return "text-[8.8px] leading-[1.12]";
+  if (titleLen > 32) return "text-[9.3px] leading-[1.14]";
+  return "text-[10px] leading-[1.15]";
 }
 
 function isSquareDensity(d: "cover" | "compact" | "split" | "square"): boolean {
@@ -161,8 +158,9 @@ function CircularProductCard({
   const fallbackIcon = CATEGORY_ICONS[item.category] || CATEGORY_ICONS.Other;
   const isCompact = density === "compact" && !spacious;
   const isSquare = density === "square";
-  const title = cleanProductTitle(item.title);
   const spec = cleanSpecText(item.sizeOrSpec);
+  const maxTitleChars = wide || isSquare || stacked ? 56 : isCompact ? 42 : 46;
+  const title = formatFlyerTitle(item.title, { spec, maxChars: maxTitleChars });
   const titleSizeClass = getResponsiveTitleSize(
     title.length,
     density,
@@ -614,7 +612,8 @@ function splitItemsForDualZone(items: FlyerItem[]): {
     under20.length >= 4 &&
     over20.length >= 4 &&
     under20.length <= 14 &&
-    over20.length <= 14
+    over20.length <= 14 &&
+    Math.abs(under20.length - over20.length) <= 4
   ) {
     return {
       leftTitleTop: "BEST DEALS",

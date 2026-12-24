@@ -8,6 +8,7 @@ import {
   WORD_ART_STYLES,
 } from "@/lib/events-and-assets";
 import { calcItemPricing, formatCad } from "@/lib/catalog";
+import { formatFlyerTitle } from "@/lib/circular-theme";
 import CircularLayouts, { isCircularLayout } from "@/components/circular/CircularLayouts";
 import type { FlyerDocument, FlyerItem } from "@/lib/types";
 
@@ -131,6 +132,9 @@ function CircularHeroCard({
   tall?: boolean;
 }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
+  const title = formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 48 });
+  const titleSizeClass =
+    title.length > 44 ? "text-[12px] leading-[1.15]" : "text-sm leading-tight";
   return (
     <div
       className={`flyer-card-avoid-break bg-white rounded-xl border border-slate-300 overflow-hidden p-2.5 flex flex-col justify-between shadow-sm ${
@@ -142,8 +146,8 @@ function CircularHeroCard({
           <div className="text-[11px] font-black uppercase tracking-wide text-[#0D47A1] truncate">
             {item.brand}
           </div>
-          <h3 className="text-sm font-black text-[#111827] leading-tight line-clamp-2 mt-0.5">
-            {item.title}
+          <h3 className={`${titleSizeClass} font-black text-[#111827] break-words mt-0.5`}>
+            {title}
           </h3>
         </div>
         <CircularSavingsFlag item={item} />
@@ -218,6 +222,13 @@ function CircularHeroCard({
 
 function CircularMiniCard({ item }: { item: FlyerItem }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
+  const title = formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 42 });
+  const titleSizeClass =
+    title.length > 40
+      ? "text-[10.5px] leading-[1.15]"
+      : title.length > 28
+        ? "text-[11px] leading-[1.16]"
+        : "text-xs leading-tight";
   return (
     <div className="flyer-card-avoid-break bg-white rounded-xl border border-slate-300 overflow-hidden p-2 flex flex-col justify-between shadow-sm flex-1">
       <div className="flex items-start justify-between gap-2">
@@ -228,8 +239,8 @@ function CircularMiniCard({ item }: { item: FlyerItem }) {
       </div>
       <div className="flex items-center gap-2 mt-0.5">
         <div className="min-w-0 flex-1">
-          <h4 className="text-xs font-extrabold text-[#111827] leading-tight line-clamp-2">
-            {item.title}
+          <h4 className={`${titleSizeClass} font-extrabold text-[#111827] break-words`}>
+            {title}
           </h4>
           <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
             <span className="text-xl font-black text-[#C62828] leading-none">
@@ -582,10 +593,10 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                         </div>
                         <h4
                           className={`${
-                            slideItems.length <= 4 ? "text-sm" : "text-xs"
-                          } font-extrabold text-[#111827] leading-snug line-clamp-2`}
+                            slideItems.length <= 4 ? "text-[13px]" : "text-[11px]"
+                          } font-extrabold text-[#111827] leading-[1.18] break-words`}
                         >
-                          {item.title}
+                          {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 46 })}
                         </h4>
                         <PriceBlock
                           item={item}
@@ -695,7 +706,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                           </div>
                         </div>
                         <h2 className="text-2xl sm:text-3xl font-black text-[#111827] leading-tight">
-                          {item.title}
+                          {formatFlyerTitle(item.title, { maxChars: 80 })}
                         </h2>
                         {item.sizeOrSpec && (
                           <p className="text-sm font-bold text-[#1565C0] mt-1">{item.sizeOrSpec}</p>
@@ -735,11 +746,11 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                         item={item}
                         className={`w-full ${isLandscape ? "h-32" : "h-36"} mb-1`}
                       />
-                      <h3 className="text-sm font-extrabold text-[#111827] leading-snug line-clamp-2">
-                        {item.title}
+                      <h3 className="text-[13px] font-extrabold text-[#111827] leading-[1.18] break-words">
+                        {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 50 })}
                       </h3>
                       {item.sizeOrSpec && (
-                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">
+                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-snug break-words">
                           {item.sizeOrSpec}
                         </p>
                       )}
@@ -772,8 +783,8 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                             <div className="text-[10px] font-bold uppercase text-slate-500 truncate">
                               {item.brand}
                             </div>
-                            <h4 className="text-xs font-extrabold text-[#111827] leading-snug line-clamp-2">
-                              {item.title}
+                            <h4 className="text-[11px] font-extrabold text-[#111827] leading-[1.16] break-words">
+                              {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 44 })}
                             </h4>
                             <PriceBlock item={item} compact />
                           </div>
@@ -805,8 +816,8 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                           )}
                         </div>
                         <ProductImage item={item} className="w-full h-20 mb-1" />
-                        <h4 className="text-[11px] font-extrabold text-[#111827] leading-tight line-clamp-2">
-                          {item.title}
+                        <h4 className="text-[10.5px] font-extrabold text-[#111827] leading-[1.15] break-words">
+                          {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 42 })}
                         </h4>
                         <div className="mt-auto pt-1 flex items-baseline justify-between gap-1">
                           {hasDiscount && (
