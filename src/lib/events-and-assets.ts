@@ -349,11 +349,35 @@ export const LAYOUT_TEMPLATES: {
     max: 18,
   },
   {
+    id: "promo-cover",
+    label: "Promo Cover",
+    rangeLabel: "16–24 items",
+    description: "Glossy cover circular with store addresses, event ribbon, 4×6 cards & 3-column footer.",
+    min: 16,
+    max: 24,
+  },
+  {
+    id: "blowout-circular",
+    label: "Blowout Circular",
+    rangeLabel: "20–28 items",
+    description: "Dense 4×7 retail circular with glowing title plaque and slanted bottom event banner.",
+    min: 20,
+    max: 28,
+  },
+  {
+    id: "split-deals",
+    label: "Split Deals",
+    rangeLabel: "12–28 items",
+    description: "Two-column split zones (e.g., $20 & Under vs. Pet Essentials) with % savings pills.",
+    min: 12,
+    max: 28,
+  },
+  {
     id: "mega-grid",
     label: "Mega Blowout Grid",
-    rangeLabel: "19+ items",
-    description: "High-density retail grid that auto-splits 20 to 250+ items cleanly across pages.",
-    min: 19,
+    rangeLabel: "24–32+ items",
+    description: "High-density 4×8 glossy showcase with tilted ribbon header and corner deals badge.",
+    min: 24,
     max: 250,
   },
 ];
@@ -419,9 +443,23 @@ export function recommendLayoutWithReason(
       reasonUr: "تجویز کردہ: Dynamic Circular — ہائی لائٹ اور ذیلی خانوں کے ساتھ پرکشش ریٹیل لے آؤٹ۔",
     };
   }
+  if (count <= 24) {
+    return {
+      layoutId: "promo-cover",
+      reasonEn: `Recommended: Promo Cover — fits all ${count} items in a glossy 4×6 retail cover with store addresses & 3-column footer.`,
+      reasonUr: `تجویز کردہ: Promo Cover — تمام ${count} آئٹمز کو دکان کے پتے اور فوٹر کے ساتھ ایک خوبصورت صفحے پر فٹ کرتا ہے۔`,
+    };
+  }
+  if (count <= 28) {
+    return {
+      layoutId: "blowout-circular",
+      reasonEn: `Recommended: Blowout Circular — packs all ${count} items into a single crisp 4×7 retail circular page.`,
+      reasonUr: `تجویز کردہ: Blowout Circular — تمام ${count} آئٹمز کو ایک صاف 4×7 ریٹیل صفحے میں ترتیب دیتا ہے۔`,
+    };
+  }
   return {
     layoutId: "mega-grid",
-    reasonEn: `Recommended: Mega Blowout Grid — auto-paginates all ${count} items across crisp print & PNG pages.`,
+    reasonEn: `Recommended: Mega Blowout Grid — glossy 4×8 circular showcase that auto-paginates all ${count} items cleanly.`,
     reasonUr: `تجویز کردہ: Mega Blowout Grid — تمام ${count} آئٹمز کو خودکار طور پر صاف صفحات میں تقسیم کرتا ہے۔`,
   };
 }
@@ -430,5 +468,7 @@ export function recommendLayout(itemCount: number): LayoutTemplateId {
   if (itemCount <= 1) return "spotlight";
   if (itemCount <= 6) return "feature-cards";
   if (itemCount <= 18) return "dynamic-circular";
+  if (itemCount <= 24) return "promo-cover";
+  if (itemCount <= 28) return "blowout-circular";
   return "mega-grid";
 }

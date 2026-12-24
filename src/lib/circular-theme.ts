@@ -1,0 +1,235 @@
+export interface CircularTheme {
+  id: string;
+  pageBg: string;
+  headerSurface: string;
+  plaqueBorder: string;
+  plaqueGlow: string;
+  ribbonBg: string;
+  ribbonText: string;
+  pillBg: string;
+  pillText: string;
+  accentGold: string;
+  cardBg: string;
+  cardBorder: string;
+  cardPriceColor: string;
+  cardWasColor: string;
+  sectionHeaderLeftBg: string;
+  sectionHeaderRightBg: string;
+  footerBg: string;
+  footerAccent: string;
+  motifColor: string;
+  dividerColor: string;
+}
+
+type ThemeFamilyId =
+  | "navy-royal"
+  | "christmas"
+  | "crimson-navy"
+  | "forest-gold"
+  | "charcoal-gold"
+  | "burgundy-gold";
+
+const SHARED_CARD_TOKENS = {
+  headerSurface: "rgba(9, 14, 24, 0.90)",
+  cardBg: "#FFFDF9",
+  cardBorder: "1px solid rgba(255, 255, 255, 0.55)",
+  cardPriceColor: "#0B1F3A",
+  cardWasColor: "#4B5563",
+  footerBg: "linear-gradient(180deg, #0B1F3A 0%, #050D1A 100%)",
+  dividerColor:
+    "linear-gradient(180deg, rgba(245,158,11,0.18) 0%, rgba(255,255,255,0.85) 50%, rgba(245,158,11,0.18) 100%)",
+};
+
+const THEME_FAMILIES: Record<ThemeFamilyId, CircularTheme> = {
+  "navy-royal": {
+    id: "navy-royal",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 85% 45% at 50% 0%, #1565C0 0%, #0B1F3A 48%, #061224 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.55), 0 8px 22px rgba(6,18,36,0.65)",
+    ribbonBg: "linear-gradient(90deg, #B45309 0%, #F59E0B 50%, #FBBF24 100%)",
+    ribbonText: "#0B1F3A",
+    pillBg: "#C62828",
+    pillText: "#FFFFFF",
+    accentGold: "#FBBF24",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #1565C0 0%, #0B1F3A 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #B45309 0%, #1E293B 100%)",
+    footerAccent: "#FBBF24",
+    motifColor: "#FBBF24",
+  },
+  christmas: {
+    id: "christmas",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 80% 42% at 50% 0%, #C62828 0%, #7F1D1D 38%, #0F2E1A 78%, #081A0E 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.65), 0 8px 24px rgba(127,29,29,0.55)",
+    ribbonBg: "linear-gradient(90deg, #991B1B 0%, #C62828 50%, #DC2626 100%)",
+    ribbonText: "#FFFFFF",
+    pillBg: "#C62828",
+    pillText: "#FFFFFF",
+    accentGold: "#FBBF24",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #C62828 0%, #7F1D1D 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #2E7D32 0%, #0D3B1E 100%)",
+    footerAccent: "#FBBF24",
+    motifColor: "#FDE68A",
+  },
+  "crimson-navy": {
+    id: "crimson-navy",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 85% 42% at 50% 0%, #C62828 0%, #7F1D1D 34%, #0B1F3A 76%, #071426 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.52), 0 8px 22px rgba(11,31,58,0.65)",
+    ribbonBg: "linear-gradient(90deg, #991B1B 0%, #C62828 50%, #E11D48 100%)",
+    ribbonText: "#FFFFFF",
+    pillBg: "#C62828",
+    pillText: "#FFFFFF",
+    accentGold: "#FBBF24",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #C62828 0%, #881337 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #1565C0 0%, #0B1F3A 100%)",
+    footerAccent: "#FBBF24",
+    motifColor: "#FBBF24",
+  },
+  "forest-gold": {
+    id: "forest-gold",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 85% 45% at 50% 0%, #2E7D32 0%, #14532D 45%, #072213 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.6), 0 8px 22px rgba(7,34,19,0.7)",
+    ribbonBg: "linear-gradient(90deg, #B45309 0%, #F59E0B 50%, #FBBF24 100%)",
+    ribbonText: "#0B1F3A",
+    pillBg: "#166534",
+    pillText: "#FFFFFF",
+    accentGold: "#FDE68A",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #2E7D32 0%, #0D3B1E 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #B45309 0%, #14532D 100%)",
+    footerAccent: "#FDE68A",
+    motifColor: "#FDE68A",
+  },
+  "charcoal-gold": {
+    id: "charcoal-gold",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 85% 42% at 50% 0%, #C62828 0%, #3F1010 30%, #111827 65%, #05070B 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.65), 0 8px 26px rgba(0,0,0,0.75)",
+    ribbonBg: "linear-gradient(90deg, #991B1B 0%, #C62828 55%, #DC2626 100%)",
+    ribbonText: "#FFFFFF",
+    pillBg: "#C62828",
+    pillText: "#FFFFFF",
+    accentGold: "#FBBF24",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #C62828 0%, #450A0A 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #B45309 0%, #1F2937 100%)",
+    footerAccent: "#FBBF24",
+    motifColor: "#FBBF24",
+  },
+  "burgundy-gold": {
+    id: "burgundy-gold",
+    ...SHARED_CARD_TOKENS,
+    pageBg:
+      "radial-gradient(ellipse 85% 44% at 50% 0%, #9F1239 0%, #4C0519 46%, #1C0A10 100%)",
+    plaqueBorder: "#F59E0B",
+    plaqueGlow:
+      "0 0 0 2px rgba(245,158,11,0.55), 0 8px 22px rgba(28,10,16,0.75)",
+    ribbonBg: "linear-gradient(90deg, #881337 0%, #BE123C 50%, #C62828 100%)",
+    ribbonText: "#FFFFFF",
+    pillBg: "#C62828",
+    pillText: "#FFFFFF",
+    accentGold: "#FBBF24",
+    sectionHeaderLeftBg: "linear-gradient(135deg, #9F1239 0%, #4C0519 100%)",
+    sectionHeaderRightBg: "linear-gradient(135deg, #B45309 0%, #27150A 100%)",
+    footerAccent: "#FBBF24",
+    motifColor: "#FDE68A",
+  },
+};
+
+function resolveThemeFamily(
+  presetId: string,
+  eventMode: "preset" | "custom",
+  wordArtStyleId?: string
+): ThemeFamilyId {
+  if (eventMode === "custom") {
+    switch (wordArtStyleId) {
+      case "mega-burst":
+        return "crimson-navy";
+      case "festive-gold":
+      case "seasonal-nature":
+        return "forest-gold";
+      case "black-friday-strip":
+        return "charcoal-gold";
+      case "classic-blue":
+      case "modern-pill":
+      default:
+        return "navy-royal";
+    }
+  }
+
+  switch (presetId) {
+    case "christmas":
+      return "christmas";
+    case "easter-spring":
+    case "eid-al-fitr":
+    case "eid-al-adha":
+      return "forest-gold";
+    case "black-friday":
+    case "halloween":
+      return "charcoal-gold";
+    case "thanksgiving":
+    case "valentines":
+      return "burgundy-gold";
+    case "canada-day":
+    case "boxing-week":
+    case "mega-sale":
+    case "flash-sale":
+    case "clearance":
+      return "crimson-navy";
+    case "new-years":
+    case "family-day":
+    case "victoria-day":
+    case "civic-holiday":
+    case "back-to-school":
+    case "labour-day":
+    case "cyber-monday":
+    case "ramadan":
+    case "anniversary":
+    default:
+      return "navy-royal";
+  }
+}
+
+export function getCircularTheme(
+  presetId: string,
+  eventMode: "preset" | "custom",
+  wordArtStyleId?: string
+): CircularTheme {
+  const family = resolveThemeFamily(presetId, eventMode, wordArtStyleId);
+  const base = THEME_FAMILIES[family];
+
+  if (eventMode === "preset" && presetId === "halloween") {
+    return {
+      ...base,
+      pageBg:
+        "radial-gradient(ellipse 85% 42% at 50% 0%, #C2410C 0%, #431407 34%, #111827 68%, #05070B 100%)",
+    };
+  }
+  return base;
+}
+
+/**
+ * Clean retail price formatter: strips ".00" on whole dollars ($20) while keeping cents ($14.99).
+ */
+export function formatCircularPrice(amount: number): string {
+  const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+  if (Math.abs(safe - Math.round(safe)) < 0.005) {
+    return `$${Math.round(safe)}`;
+  }
+  return `$${safe.toFixed(2)}`;
+}

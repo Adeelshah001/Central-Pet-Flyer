@@ -35,6 +35,9 @@ export type LayoutTemplateId =
   | "feature-cards"
   | "dynamic-circular"
   | "category-flyer"
+  | "promo-cover"
+  | "blowout-circular"
+  | "split-deals"
   | "mega-grid";
 
 export type PageOrientation = "portrait" | "landscape" | "square";

@@ -8,6 +8,7 @@ import {
   WORD_ART_STYLES,
 } from "@/lib/events-and-assets";
 import { calcItemPricing, formatCad } from "@/lib/catalog";
+import CircularLayouts, { isCircularLayout } from "@/components/circular/CircularLayouts";
 import type { FlyerDocument, FlyerItem } from "@/lib/types";
 
 interface FlyerPreviewProps {
@@ -369,6 +370,10 @@ function chunkArray<T>(items: T[], size: number): T[][] {
 }
 
 export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
+  if (isCircularLayout(flyer.layoutId)) {
+    return <CircularLayouts flyer={flyer} />;
+  }
+
   const preset = EVENT_PRESETS.find((p) => p.id === flyer.presetId) || EVENT_PRESETS[0];
   const wordArt = WORD_ART_STYLES.find((w) => w.id === flyer.wordArtStyleId) || WORD_ART_STYLES[0];
   const logo = STORE_LOGOS[flyer.logoVariant] || STORE_LOGOS.parrot;

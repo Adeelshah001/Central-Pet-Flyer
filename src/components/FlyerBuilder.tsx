@@ -1729,7 +1729,7 @@ export default function FlyerBuilder({
                 {/* Layout Selector + Smart Recommendation Reason */}
                 <div>
                   <div className="font-bold text-sm mb-2">{copy.layoutLabel}</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                     {LAYOUT_TEMPLATES.map((tpl) => {
                       const active = flyer.layoutId === tpl.id;
                       const isRec = recommendedLayoutId === tpl.id;
@@ -1818,6 +1818,34 @@ export default function FlyerBuilder({
                     </div>
                   </div>
                 </div>
+
+                {/* Pre-Export Business Owner Sanity Check */}
+                {(() => {
+                  const badPriceCount = flyer.items.filter(
+                    (it) => it.regularPrice > 0 && it.salePrice > it.regularPrice
+                  ).length;
+                  const missingPhotoCount = flyer.items.filter((it) => !it.imageUrl).length;
+                  const missingDate = !flyer.dateRange.trim();
+                  if (badPriceCount === 0 && missingPhotoCount === 0 && !missingDate) return null;
+                  return (
+                    <div className="rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-bold text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <span>Pre-Print Check:</span>
+                      {badPriceCount > 0 && (
+                        <span className="text-red-700 dark:text-red-300">
+                          • {badPriceCount} item{badPriceCount > 1 ? "s have" : " has"} Sale Price higher than Regular Price
+                        </span>
+                      )}
+                      {missingPhotoCount > 0 && (
+                        <span>
+                          • {missingPhotoCount} item{missingPhotoCount > 1 ? "s use" : " uses"} a category icon (no photo)
+                        </span>
+                      )}
+                      {missingDate && (
+                        <span>• Event date range is blank (optional in Step 1)</span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Live English-Only Print-Ready Flyer */}
