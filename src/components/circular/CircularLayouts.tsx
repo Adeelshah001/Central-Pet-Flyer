@@ -14,12 +14,34 @@ import {
 } from "@/lib/events-and-assets";
 import type { FlyerDocument, FlyerItem } from "@/lib/types";
 
-function chunkArray<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
+/**
+ * Splits items evenly across the minimum number of pages so multi-page flyers
+ * never leave 2 lonely orphan cards on a mostly blank Page 2 (e.g., 30 items
+ * across a 28-item layout becomes 15 + 15 instead of 28 + 2).
+ */
+function balancePages<T>(items: T[], maxPerPage: number): T[][] {
+  if (items.length === 0) return [[]];
+  const pageCount = Math.ceil(items.length / maxPerPage);
+  const baseSize = Math.ceil(items.length / pageCount);
+  const pages: T[][] = [];
+  for (let i = 0; i < items.length; i += baseSize) {
+    pages.push(items.slice(i, i + baseSize));
   }
-  return chunks;
+  return pages;
+}
+
+function cleanProductTitle(raw: string): string {
+  return raw.replace(/^[\s\-–—•]+/, "").trim();
+}
+
+function cleanSpecText(raw?: string): string {
+  if (!raw) return "";
+  let s = raw.trim();
+  // Strip outer redundant parentheses so we never print nested ((...)) or truncated unclosed parens
+  if (s.startsWith("(") && s.endsWith(")")) {
+    s = s.slice(1, -1).trim();
+  }
+  return s;
 }
 
 function CircularBackdropMotifs({ theme }: { theme: CircularTheme }) {
@@ -30,7 +52,6 @@ function CircularBackdropMotifs({ theme }: { theme: CircularTheme }) {
       preserveAspectRatio="none"
       viewBox="0 0 816 1056"
     >
-      {/* Soft bokeh glow circles */}
       <circle cx="88" cy="72" r="46" fill={theme.motifColor} opacity="0.11" />
       <circle cx="740" cy="84" r="54" fill={theme.motifColor} opacity="0.10" />
       <circle cx="170" cy="148" r="18" fill="#FFFFFF" opacity="0.10" />
@@ -40,7 +61,6 @@ function CircularBackdropMotifs({ theme }: { theme: CircularTheme }) {
       <circle cx="110" cy="960" r="44" fill={theme.motifColor} opacity="0.08" />
       <circle cx="715" cy="940" r="48" fill={theme.motifColor} opacity="0.09" />
 
-      {/* Four-point festive sparkles in header flanks */}
       <path
         d="M115 36 L119 46 L129 50 L119 54 L115 64 L111 54 L101 50 L111 46 Z"
         fill={theme.motifColor}
@@ -62,7 +82,6 @@ function CircularBackdropMotifs({ theme }: { theme: CircularTheme }) {
         opacity="0.40"
       />
 
-      {/* Subtle Central Pet paw watermarks in upper corners */}
       <g fill="#FFFFFF" opacity="0.06" transform="translate(26, 26) rotate(-18) scale(0.9)">
         <ellipse cx="26" cy="36" rx="14" ry="11" />
         <circle cx="10" cy="18" r="6" />
@@ -87,12 +106,14 @@ function CircularProductCard({
   density,
   showSavingsPercent = false,
   wide = false,
+  spacious = false,
 }: {
   item: FlyerItem;
   theme: CircularTheme;
   density: "cover" | "compact" | "split" | "square";
   showSavingsPercent?: boolean;
   wide?: boolean;
+  spacious?: boolean;
 }) {
   const { reg, sale, hasDiscount, savings, percentOff } = calcItemPricing(
     item.regularPrice,
@@ -100,33 +121,35 @@ function CircularProductCard({
   );
   const displayPrice = sale > 0 ? sale : reg;
   const fallbackIcon = CATEGORY_ICONS[item.category] || CATEGORY_ICONS.Other;
-  const isCompact = density === "compact";
+  const isCompact = density === "compact" && !spacious;
   const isSquare = density === "square";
+  const title = cleanProductTitle(item.title);
+  const spec = cleanSpecText(item.sizeOrSpec);
 
   return (
     <div
-      className="flyer-card-avoid-break relative flex h-full w-full overflow-hidden rounded-[9px] p-[5px]"
+      className="flyer-card-avoid-break relative flex h-full w-full overflow-hidden rounded-[11px] px-[6px] py-[5px]"
       style={{
-        backgroundColor: theme.cardBg,
-        border: theme.cardBorder,
-        boxShadow: "0 2px 5px rgba(0, 0, 0, 0.28)",
+        background: "linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)",
+        border: "1px solid rgba(255, 255, 255, 0.72)",
+        boxShadow: "0 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
       }}
     >
-      {/* Left: Pure white product image well so product photos never turn muddy */}
+      {/* Left: Seamless studio-cutout product image area */}
       <div
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-white ${
-          wide ? "w-[46%]" : isSquare ? "w-[45%]" : "w-[44%]"
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden ${
+          wide ? "w-[46%]" : isSquare ? "w-[46%]" : "w-[45%]"
         }`}
       >
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
-            alt={item.title}
+            alt={title}
             crossOrigin="anonymous"
-            className="h-full w-full object-contain p-[2px]"
+            className="h-full w-full object-contain p-[2px] mix-blend-multiply"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#F8F5EE] p-1 text-center">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-[7px] bg-[#F4EFE4] p-1 text-center">
             <img
               src={fallbackIcon}
               alt={item.category}
@@ -140,46 +163,65 @@ function CircularProductCard({
         )}
       </div>
 
-      {/* Right: Tight vertical title + price + high-contrast savings pill */}
+      {/* Right: Clean editorial left-aligned product info + bold retail pricing stack */}
       <div
-        className={`flex min-w-0 flex-1 flex-col items-center justify-between pl-[5px] text-center ${
-          wide ? "py-1 px-2" : ""
+        className={`flex min-w-0 flex-1 flex-col justify-center pl-[7px] text-left ${
+          wide
+            ? "gap-1.5 pr-2"
+            : isSquare
+              ? "gap-2 pr-1.5"
+              : spacious
+                ? "gap-1.5 pr-1"
+                : isCompact
+                  ? "gap-[3px] pr-[2px]"
+                  : "gap-[4px] pr-[3px]"
         }`}
       >
         <div className="w-full min-w-0">
+          {/* Explicit max-h matching 2x line-height prevents 3rd-line pixel bleed beneath ellipsis */}
           <h3
-            className={`w-full overflow-hidden font-extrabold text-[#111827] pb-[1px] [display:-webkit-box] [-webkit-box-orient:vertical] break-words ${
+            className={`w-full overflow-hidden font-extrabold tracking-[-0.01em] text-[#0F172A] line-clamp-2 break-words ${
               wide
-                ? "text-[12px] leading-[1.16] [-webkit-line-clamp:2]"
+                ? "text-[12.5px] leading-[1.18] max-h-[2.36em]"
                 : isSquare
-                  ? "text-[11.5px] leading-[1.18] [-webkit-line-clamp:2]"
-                  : isCompact
-                    ? "text-[9.5px] leading-[1.15] [-webkit-line-clamp:2]"
-                    : "text-[10.2px] leading-[1.16] [-webkit-line-clamp:2]"
+                  ? "text-[13px] leading-[1.2] max-h-[2.4em]"
+                  : spacious
+                    ? "text-[11.5px] leading-[1.18] max-h-[2.36em]"
+                    : isCompact
+                      ? "text-[9.5px] leading-[1.16] max-h-[2.32em]"
+                      : "text-[10.2px] leading-[1.18] max-h-[2.36em]"
             }`}
           >
-            {item.title}
+            {title}
           </h3>
-          {item.sizeOrSpec && (
+          {spec && (
             <div
-              className={`truncate font-semibold text-slate-500 ${
-                wide ? "text-[10px]" : isCompact ? "text-[8px]" : "text-[8.5px]"
+              className={`mt-[1px] truncate font-medium text-[#475569] ${
+                wide || isSquare
+                  ? "text-[10px]"
+                  : spacious
+                    ? "text-[9px]"
+                    : isCompact
+                      ? "text-[7.8px]"
+                      : "text-[8.2px]"
               }`}
             >
-              ({item.sizeOrSpec})
+              {spec}
             </div>
           )}
         </div>
 
-        <div className="flex w-full flex-col items-center">
+        <div className="flex w-full flex-col items-start">
           {hasDiscount && (
             <span
-              className={`font-bold line-through tabular-nums ${
-                wide
+              className={`font-semibold line-through tabular-nums ${
+                wide || isSquare
                   ? "text-[11px] leading-tight"
-                  : isCompact
-                    ? "text-[8.5px] leading-none"
-                    : "text-[9.5px] leading-tight"
+                  : spacious
+                    ? "text-[10px] leading-tight"
+                    : isCompact
+                      ? "text-[8.5px] leading-none"
+                      : "text-[9.2px] leading-tight"
               }`}
               style={{ color: theme.cardWasColor }}
             >
@@ -188,16 +230,18 @@ function CircularProductCard({
           )}
 
           <div
-            className={`font-black tracking-[-0.03em] tabular-nums ${
+            className={`font-black tracking-[-0.035em] tabular-nums ${
               wide
-                ? "text-[23px] leading-none"
+                ? "text-[25px] leading-none"
                 : isSquare
-                  ? "text-[21px] leading-[1.02]"
-                  : displayPrice >= 1000
-                    ? "text-[14.5px] leading-[1.02]"
-                    : isCompact
-                      ? "text-[16.5px] leading-[1.02]"
-                      : "text-[18.5px] leading-[1.02]"
+                  ? "text-[26px] leading-[1.02]"
+                  : spacious
+                    ? "text-[21px] leading-[1.02]"
+                    : displayPrice >= 1000
+                      ? "text-[15px] leading-[1.02]"
+                      : isCompact
+                        ? "text-[17.5px] leading-[1.02]"
+                        : "text-[19.5px] leading-[1.02]"
             }`}
             style={{ color: theme.cardPriceColor }}
           >
@@ -206,16 +250,24 @@ function CircularProductCard({
 
           {hasDiscount ? (
             <span
-              className={`mt-[2px] inline-flex max-w-full items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full font-extrabold tracking-tight tabular-nums ${
-                wide
-                  ? "px-2.5 py-[3px] text-[10px] leading-none"
-                  : showSavingsPercent
-                    ? "px-[5px] py-[2px] text-[7.5px] leading-none"
-                    : isCompact
-                      ? "px-[6px] py-[2px] text-[8px] leading-none"
-                      : "px-[7px] py-[2.5px] text-[8.5px] leading-none"
+              className={`mt-[3px] inline-flex max-w-full items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full font-extrabold tracking-tight tabular-nums shadow-xs ${
+                wide || isSquare
+                  ? "px-3 py-[3.5px] text-[10.5px] leading-none"
+                  : spacious
+                    ? "px-2.5 py-[3px] text-[9.5px] leading-none"
+                    : showSavingsPercent
+                      ? "px-[6px] py-[2.5px] text-[7.5px] leading-none"
+                      : isCompact
+                        ? "px-[7px] py-[2.5px] text-[8px] leading-none"
+                        : "px-[8px] py-[3px] text-[8.5px] leading-none"
               }`}
-              style={{ backgroundColor: theme.pillBg, color: theme.pillText }}
+              style={{
+                background:
+                  theme.pillBg === "#166534"
+                    ? "linear-gradient(180deg, #15803D 0%, #166534 100%)"
+                    : "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)",
+                color: theme.pillText,
+              }}
             >
               {showSavingsPercent
                 ? `Save ${formatCircularPrice(savings)} (${percentOff}%)`
@@ -223,12 +275,17 @@ function CircularProductCard({
             </span>
           ) : (
             <span
-              className={`mt-[2px] inline-flex items-center justify-center whitespace-nowrap rounded-full font-extrabold uppercase tracking-[0.04em] ${
-                isCompact
-                  ? "px-[6px] py-[2px] text-[7.5px] leading-none"
-                  : "px-[7px] py-[2.5px] text-[8px] leading-none"
+              className={`mt-[3px] inline-flex items-center justify-center whitespace-nowrap rounded-full font-extrabold uppercase tracking-[0.04em] ${
+                wide || isSquare
+                  ? "px-3 py-[3.5px] text-[9.5px] leading-none"
+                  : isCompact
+                    ? "px-[7px] py-[2.5px] text-[7.5px] leading-none"
+                    : "px-[8px] py-[3px] text-[8px] leading-none"
               }`}
-              style={{ backgroundColor: "#0B1F3A", color: "#FFFFFF" }}
+              style={{
+                background: "linear-gradient(180deg, #1E3A5F 0%, #0B1F3A 100%)",
+                color: "#FFFFFF",
+              }}
             >
               In-Store Special
             </span>
@@ -242,26 +299,41 @@ function CircularProductCard({
 function CornerEventStampTile({
   eventTitle,
   theme,
+  spanCols = 1,
 }: {
   eventTitle: string;
   theme: CircularTheme;
+  spanCols?: number;
 }) {
+  const spanClass =
+    spanCols >= 4
+      ? "col-span-4"
+      : spanCols === 3
+        ? "col-span-3"
+        : spanCols === 2
+          ? "col-span-2"
+          : "";
+
   return (
     <div
-      className="flyer-card-avoid-break flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[9px] bg-[#070B12] p-2 text-center shadow-inner"
+      className={`flyer-card-avoid-break flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[9px] bg-[#070B12] p-2 text-center shadow-inner ${spanClass}`}
       style={{ border: `2px solid ${theme.accentGold}` }}
     >
-      <div className="text-[14px] font-black uppercase italic leading-[0.98] tracking-tight text-white line-clamp-2">
+      <div
+        className={`font-black uppercase italic leading-[0.98] tracking-tight text-white line-clamp-2 ${
+          spanCols >= 2 ? "text-[18px]" : "text-[14px]"
+        }`}
+      >
         {eventTitle}
       </div>
       <div
-        className="mt-1.5 -skew-x-12 rounded-xs px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider"
+        className="mt-1.5 -skew-x-12 rounded-xs px-3 py-0.5 text-[11px] font-black uppercase tracking-wider"
         style={{ backgroundColor: theme.accentGold, color: "#0B1F3A" }}
       >
         <span className="inline-block skew-x-12">DEALS</span>
       </div>
-      <div className="mt-1 text-[8px] font-bold uppercase tracking-wider text-slate-300">
-        {STORE_INFO.website}
+      <div className="mt-1 text-[8.5px] font-bold uppercase tracking-wider text-slate-300">
+        {STORE_INFO.website} • {STORE_INFO.phone}
       </div>
     </div>
   );
@@ -280,13 +352,14 @@ function SlimStoreFooter({
 }) {
   return (
     <div
-      className="relative z-10 flex items-center justify-between gap-2 px-3 py-1 text-[9px] text-white"
+      className="relative z-10 flex items-center justify-between gap-2 px-3 py-1 text-[8.5px] text-white"
       style={{ background: theme.footerBg }}
     >
-      <span className="font-extrabold">
-        <span style={{ color: theme.footerAccent }}>CENTRAL PET INC.</span> • Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) • {STORE_INFO.phone}
+      <span className="font-extrabold truncate">
+        <span style={{ color: theme.footerAccent }}>CENTRAL PET INC.</span> • Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
+        <span className="whitespace-nowrap">{STORE_INFO.phone}</span>
       </span>
-      <span className="shrink-0 font-semibold text-slate-300">
+      <span className="shrink-0 whitespace-nowrap font-semibold text-slate-300">
         {totalPages > 1 ? `Page ${pageIndex + 1}/${totalPages} • ` : ""}
         {promoNote || "Prices in CAD. While supplies last. E&OE."}
       </span>
@@ -317,7 +390,6 @@ function RichThreeColFooter({
           compact ? "py-1.5" : "py-2"
         }`}
       >
-        {/* Col 1: Call Us */}
         <div className="flex items-center justify-center gap-2 pr-2">
           <div
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
@@ -332,7 +404,7 @@ function RichThreeColFooter({
               Call Us At
             </div>
             <div
-              className="text-[13px] font-black tabular-nums"
+              className="whitespace-nowrap text-[13px] font-black tabular-nums"
               style={{ color: theme.footerAccent }}
             >
               {STORE_INFO.phone}
@@ -340,7 +412,6 @@ function RichThreeColFooter({
           </div>
         </div>
 
-        {/* Col 2: Order Online Pill */}
         <div className="flex flex-col items-center justify-center px-2">
           <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-300">
             Shop Online &amp; In-Store
@@ -353,7 +424,6 @@ function RichThreeColFooter({
           </div>
         </div>
 
-        {/* Col 3: Store Specialists */}
         <div className="flex flex-col items-center justify-center pl-2 text-center leading-tight">
           <div
             className="text-[10.5px] font-black uppercase tracking-wide"
@@ -373,7 +443,7 @@ function RichThreeColFooter({
             "Prices in CAD. While supplies last. Selection may vary by location. E&OE."}
         </span>
         {totalPages > 1 && (
-          <span className="font-extrabold text-white">
+          <span className="font-extrabold text-white whitespace-nowrap">
             Page {pageIndex + 1} / {totalPages}
           </span>
         )}
@@ -401,7 +471,6 @@ function splitItemsForDualZone(items: FlyerItem[]): {
     };
   }
 
-  // Strategy 1: Price split ($20 & Under vs Featured Essentials) when both sides fit <= 14 items cleanly
   const under20 = items.filter((i) => (i.salePrice > 0 ? i.salePrice : i.regularPrice) <= 20);
   const over20 = items.filter((i) => (i.salePrice > 0 ? i.salePrice : i.regularPrice) > 20);
   if (
@@ -420,7 +489,6 @@ function splitItemsForDualZone(items: FlyerItem[]): {
     };
   }
 
-  // Strategy 2: Category split when >= 2 categories exist and both sides stay <= 14 items
   const byCat = new Map<string, FlyerItem[]>();
   for (const item of items) {
     const key = item.category || "Pet";
@@ -455,7 +523,6 @@ function splitItemsForDualZone(items: FlyerItem[]): {
     }
   }
 
-  // Strategy 3: Clean 50/50 fallback so neither column is ever empty
   const mid = Math.ceil(items.length / 2);
   return {
     leftTitleTop: "BEST SELLERS",
@@ -465,6 +532,29 @@ function splitItemsForDualZone(items: FlyerItem[]): {
     leftItems: items.slice(0, mid),
     rightItems: items.slice(mid),
   };
+}
+
+function getDynamicGridSpec(
+  itemCount: number,
+  defaultCols: number,
+  maxRows: number
+): { cols: number; rows: number; fillerSpan: number; spacious: boolean } {
+  if (itemCount <= 0) {
+    return { cols: defaultCols, rows: maxRows, fillerSpan: 0, spacious: false };
+  }
+  // If a page has fewer items (e.g. balanced 15 items), adapt cols & rows to fill 100% of sheet height cleanly!
+  let cols = defaultCols;
+  if (itemCount <= 6) cols = Math.min(defaultCols, 2);
+  else if (itemCount <= 12) cols = Math.min(defaultCols, 3);
+  else if (itemCount === 15 && defaultCols === 4) cols = 3;
+
+  const rows = Math.min(maxRows, Math.max(1, Math.ceil(itemCount / cols)));
+  const totalSlots = cols * rows;
+  const remainder = totalSlots - itemCount;
+  const fillerSpan = remainder > 0 ? remainder : 0;
+  const spacious = rows <= 4 || cols <= 3;
+
+  return { cols, rows, fillerSpan, spacious };
 }
 
 export function isCircularLayout(layoutId: FlyerDocument["layoutId"]): boolean {
@@ -495,95 +585,102 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
       ? "@media print { @page { size: 8.5in 8.5in; margin: 0; } }"
       : "@media print { @page { size: letter portrait; margin: 0; } }";
 
-  // 1:1 SQUARE SOCIAL: Cap at 6 glossy horizontal-split cards per slide so Instagram/FB posts stay crisp
+  // 1:1 SQUARE SOCIAL: Cap at 6 glossy horizontal-split cards per slide
   if (isSquare) {
-    const itemsPerSlide = 6;
-    const slides = flyer.items.length > 0 ? chunkArray(flyer.items, itemsPerSlide) : [[]];
+    const slides = balancePages(flyer.items, 6);
 
     return (
       <div className="space-y-6">
         <style>{printPageRule}</style>
-        {slides.map((slideItems, sIdx) => (
-          <div
-            key={sIdx}
-            className="flyer-sheet print-only-container flyer-slide-break relative mx-auto flex h-[760px] w-[760px] max-w-full flex-col overflow-hidden rounded-xl shadow-2xl"
-            style={{ background: theme.pageBg }}
-          >
-            <CircularBackdropMotifs theme={theme} />
+        {slides.map((slideItems, sIdx) => {
+          const rows = Math.max(1, Math.ceil(slideItems.length / 2));
+          const remainder = rows * 2 - slideItems.length;
+          return (
+            <div
+              key={sIdx}
+              className="flyer-sheet print-only-container flyer-slide-break relative mx-auto flex h-[760px] w-[760px] max-w-full flex-col overflow-hidden rounded-xl shadow-2xl"
+              style={{ background: theme.pageBg }}
+            >
+              <CircularBackdropMotifs theme={theme} />
 
-            {/* Compact glossy square header */}
-            <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-2">
-              <div className="flex items-center gap-2">
-                <img
-                  src={logo.src}
-                  alt="Central Pet Inc."
-                  crossOrigin="anonymous"
-                  className="h-9 w-auto rounded bg-white px-1.5 py-0.5 object-contain shadow"
-                />
-                <div className="text-white">
-                  <div className="text-sm font-black uppercase tracking-tight leading-none">
-                    CENTRAL PET INC.
+              <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src={logo.src}
+                    alt="Central Pet Inc."
+                    crossOrigin="anonymous"
+                    className="h-9 w-auto rounded bg-white px-1.5 py-0.5 object-contain shadow"
+                  />
+                  <div className="text-white">
+                    <div className="text-sm font-black uppercase tracking-tight leading-none">
+                      CENTRAL PET INC.
+                    </div>
+                    <div className="text-[10px] font-bold text-slate-200">
+                      {STORE_INFO.phone} • {STORE_INFO.website}
+                    </div>
                   </div>
-                  <div className="text-[10px] font-bold text-slate-200">
-                    {STORE_INFO.phone} • {STORE_INFO.website}
+                </div>
+                <div className="text-right">
+                  <div
+                    className="text-xl font-black uppercase italic leading-none tracking-tight text-white"
+                    style={{ textShadow: "0 2px 6px rgba(0,0,0,0.65)" }}
+                  >
+                    {eventTitle}
                   </div>
+                  {flyer.dateRange && (
+                    <div
+                      className="mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
+                      style={{ backgroundColor: theme.accentGold, color: "#0B1F3A" }}
+                    >
+                      {flyer.dateRange}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="text-right">
-                <div
-                  className="text-xl font-black uppercase italic leading-none tracking-tight text-white"
-                  style={{ textShadow: "0 2px 6px rgba(0,0,0,0.65)" }}
-                >
-                  {eventTitle}
-                </div>
-                {flyer.dateRange && (
+
+              <div className="relative z-10 flex-1 px-3.5 py-1.5 min-h-0">
+                {slideItems.length === 0 ? (
+                  <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
+                    Add products in Step 2 to see your live square flyer here.
+                  </div>
+                ) : (
                   <div
-                    className="mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
-                    style={{ backgroundColor: theme.accentGold, color: "#0B1F3A" }}
+                    className="grid h-full grid-cols-2 gap-2.5"
+                    style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
                   >
-                    {flyer.dateRange}
+                    {slideItems.map((item) => (
+                      <CircularProductCard
+                        key={item.id}
+                        item={item}
+                        theme={theme}
+                        density="square"
+                        showSavingsPercent={flyer.layoutId === "split-deals"}
+                      />
+                    ))}
+                    {remainder > 0 && (
+                      <CornerEventStampTile
+                        eventTitle={eventTitle}
+                        theme={theme}
+                        spanCols={remainder}
+                      />
+                    )}
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* 2x3 Glossy horizontal-split grid */}
-            <div className="relative z-10 flex-1 px-3.5 py-1.5 min-h-0">
-              {slideItems.length === 0 ? (
-                <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
-                  Add products in Step 2 to see your live square flyer here.
-                </div>
-              ) : (
-                <div className="grid h-full grid-cols-2 grid-rows-3 gap-2">
-                  {slideItems.map((item) => (
-                    <CircularProductCard
-                      key={item.id}
-                      item={item}
-                      theme={theme}
-                      density="square"
-                      showSavingsPercent={flyer.layoutId === "split-deals"}
-                    />
-                  ))}
-                  {slideItems.length < 6 && (
-                    <CornerEventStampTile eventTitle={eventTitle} theme={theme} />
-                  )}
-                </div>
-              )}
+              <div
+                className="relative z-10 flex items-center justify-between px-4 py-2 text-[11px] font-bold text-white"
+                style={{ background: theme.footerBg }}
+              >
+                <span>2 Scarborough Locations: Agincourt Mall &amp; Eglinton</span>
+                <span style={{ color: theme.footerAccent }}>
+                  {slides.length > 1 ? `Slide ${sIdx + 1}/${slides.length} • ` : ""}
+                  {STORE_INFO.website}
+                </span>
+              </div>
             </div>
-
-            {/* Compact square footer */}
-            <div
-              className="relative z-10 flex items-center justify-between px-4 py-2 text-[11px] font-bold text-white"
-              style={{ background: theme.footerBg }}
-            >
-              <span>2 Scarborough Locations: Agincourt Mall &amp; Eglinton</span>
-              <span style={{ color: theme.footerAccent }}>
-                {slides.length > 1 ? `Slide ${sIdx + 1}/${slides.length} • ` : ""}
-                {STORE_INFO.website}
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     );
   }
@@ -591,7 +688,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
   // PORTRAIT (816x1056) & LANDSCAPE (1056x816) LETTER SHEETS
   const sheetDimClass = isLandscape ? "w-[1056px] h-[816px]" : "w-[816px] h-[1056px]";
 
-  const itemsPerPage =
+  const maxPerPage =
     flyer.layoutId === "promo-cover"
       ? isLandscape
         ? 25
@@ -606,18 +703,17 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             ? 30
             : 32;
 
-  const pages = flyer.items.length > 0 ? chunkArray(flyer.items, itemsPerPage) : [[]];
+  const pages = balancePages(flyer.items, maxPerPage);
 
   return (
     <div className="space-y-6 overflow-x-auto pb-2">
       <style>{printPageRule}</style>
       {pages.map((pageItems, pIdx) => {
-        // 1. PROMO COVER (38880.jpg inspired — 4x6 portrait / 5x5 landscape)
+        // 1. PROMO COVER (38880.jpg inspired)
         if (flyer.layoutId === "promo-cover") {
-          const cols = isLandscape ? 5 : 4;
-          const rows = isLandscape ? 5 : 6;
-          const capacity = cols * rows;
-          const hasEmptyLast = pageItems.length > 0 && pageItems.length < capacity;
+          const defaultCols = isLandscape ? 5 : 4;
+          const maxRows = isLandscape ? 5 : 6;
+          const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
           const teaserItems = pageItems.slice(0, 3);
           const lowestPrice = pageItems.length
             ? Math.min(...pageItems.map((i) => (i.salePrice > 0 ? i.salePrice : i.regularPrice)))
@@ -631,57 +727,63 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              {/* Crisp White Top Location Strip */}
-              <div className="relative z-10 flex items-center justify-between bg-white px-4 py-1.5 text-[#0B1F3A] shadow-sm">
-                <div className="flex items-center gap-2">
-                  <img
-                    src={logo.src}
-                    alt="Central Pet Inc."
-                    crossOrigin="anonymous"
-                    className="h-7 w-auto object-contain"
-                  />
-                  <div className="h-6 w-[1px] bg-slate-300" />
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
-                      style={{ backgroundColor: theme.pillBg }}
-                    >
-                      <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current">
-                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
-                      </svg>
-                    </span>
-                    <div className="leading-tight">
-                      <div className="text-[10px] font-black uppercase">
-                        {STORE_INFO.locations[0].name}
-                      </div>
-                      <div className="text-[9px] font-semibold text-slate-600">
-                        3850 Sheppard Ave E, Unit 60, Scarborough
-                      </div>
+              {/* Balanced 3-zone White Top Location Strip */}
+              <div className="relative z-10 grid grid-cols-[auto_1fr_1fr] items-center gap-3 bg-white px-4 py-1.5 text-[#0B1F3A] shadow-sm">
+                <img
+                  src={logo.src}
+                  alt="Central Pet Inc."
+                  crossOrigin="anonymous"
+                  className="h-7 w-auto object-contain"
+                />
+
+                <div className="flex items-center justify-center gap-1.5 border-l border-slate-300 pl-3">
+                  <span
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                    style={{ backgroundColor: theme.pillBg }}
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+                    </svg>
+                  </span>
+                  <div className="leading-tight">
+                    <div className="text-[10px] font-black uppercase">
+                      {STORE_INFO.locations[0].name}
+                    </div>
+                    <div className="text-[9px] font-semibold text-slate-600">
+                      3850 Sheppard Ave E, Unit 60, Scarborough
                     </div>
                   </div>
                 </div>
 
-                <div className="h-6 w-[1px] bg-slate-300" />
-
-                <div className="leading-tight text-right">
-                  <div className="text-[10px] font-black uppercase">
-                    {STORE_INFO.locations[1].name}
-                  </div>
-                  <div className="text-[9px] font-semibold text-slate-600">
-                    1921 Eglinton Ave E, Unit 8A, Scarborough
+                <div className="flex items-center justify-center gap-1.5 border-l border-slate-300 pl-3">
+                  <span
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                    style={{ backgroundColor: theme.pillBg }}
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+                    </svg>
+                  </span>
+                  <div className="leading-tight">
+                    <div className="text-[10px] font-black uppercase">
+                      {STORE_INFO.locations[1].name}
+                    </div>
+                    <div className="text-[9px] font-semibold text-slate-600">
+                      1921 Eglinton Ave E, Unit 8A, Scarborough
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Hero Event Banner */}
+              {/* Tight, High-Impact Hero Event Banner */}
               <div
                 className={`relative z-10 flex flex-col items-center justify-center px-4 text-center ${
-                  isLandscape ? "pt-2 pb-1.5" : "pt-3 pb-2"
+                  isLandscape ? "pt-1.5 pb-1" : "pt-2.5 pb-1.5"
                 }`}
               >
                 <h1
                   className={`font-black uppercase italic leading-[0.92] tracking-tight text-white ${
-                    isLandscape ? "text-[32px]" : "text-[42px]"
+                    isLandscape ? "text-[30px]" : "text-[40px]"
                   }`}
                   style={{ textShadow: "0 4px 10px rgba(0,0,0,0.65)" }}
                 >
@@ -691,33 +793,32 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   className="mt-1 max-w-[92%] -skew-x-12 rounded-xs px-6 py-0.5 shadow-lg"
                   style={{ background: theme.ribbonBg, color: theme.ribbonText }}
                 >
-                  <span className="inline-block skew-x-12 text-[13px] font-black uppercase tracking-[0.22em]">
+                  <span className="inline-block skew-x-12 text-[12px] font-black uppercase tracking-[0.22em]">
                     {flyer.subtitle?.trim() && flyer.subtitle.trim().length <= 26
                       ? flyer.subtitle.trim()
                       : "SALES EVENT"}
                   </span>
                 </div>
 
-                {/* Date & Teaser Row */}
-                <div className="mt-1.5 flex w-full items-center justify-between px-2">
+                <div className="mt-1.5 flex w-full max-w-[680px] items-center justify-between gap-4 rounded-xl bg-black/25 px-3.5 py-1 border border-white/15">
                   <div className="flex items-center gap-2 text-left">
                     <div
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border text-white"
+                      className="flex h-6 w-6 items-center justify-center rounded-md border text-white"
                       style={{
                         borderColor: theme.accentGold,
                         backgroundColor: "rgba(0,0,0,0.35)",
                       }}
                     >
-                      <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
                         <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10z" />
                       </svg>
                     </div>
                     <div className="leading-none">
-                      <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-200">
+                      <div className="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-200">
                         {flyer.dateRange ? "EVENT DATES" : "STARTING"}
                       </div>
                       <div
-                        className="text-[15px] font-black uppercase tracking-tight"
+                        className="text-[14px] font-black uppercase tracking-tight"
                         style={{ color: theme.accentGold }}
                       >
                         {flyer.dateRange || "TODAY"}
@@ -726,12 +827,12 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
 
                   {teaserItems.length > 0 && (
-                    <div className="flex items-center gap-2 rounded-lg bg-black/30 px-2.5 py-1 border border-white/15">
+                    <div className="flex items-center gap-2">
                       <div className="flex -space-x-1.5">
                         {teaserItems.map((it) => (
                           <div
                             key={it.id}
-                            className="h-7 w-7 overflow-hidden rounded-md bg-white p-0.5 shadow"
+                            className="h-6 w-6 overflow-hidden rounded-md bg-white p-0.5 shadow"
                           >
                             <img
                               src={it.imageUrl || CATEGORY_ICONS[it.category] || CATEGORY_ICONS.Other}
@@ -743,11 +844,11 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                         ))}
                       </div>
                       <div className="text-left leading-tight text-white">
-                        <div className="text-[9px] font-bold text-slate-200">
+                        <div className="text-[8.5px] font-bold text-slate-200">
                           Pet Deals Starting From
                         </div>
                         <div
-                          className="text-[13px] font-black tabular-nums"
+                          className="text-[12.5px] font-black tabular-nums"
                           style={{ color: theme.accentGold }}
                         >
                           {formatCircularPrice(lowestPrice)}
@@ -758,7 +859,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               </div>
 
-              {/* 4x6 / 5x5 Card Grid */}
+              {/* Balanced Card Grid */}
               <div className="relative z-10 flex-1 min-h-0 px-3 py-1.5">
                 {pageItems.length === 0 ? (
                   <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
@@ -766,9 +867,11 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
                 ) : (
                   <div
-                    className={`grid h-full gap-1.5 ${
-                      isLandscape ? "grid-cols-5 grid-rows-5" : "grid-cols-4 grid-rows-6"
-                    }`}
+                    className="grid h-full gap-1.5"
+                    style={{
+                      gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                      gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+                    }}
                   >
                     {pageItems.map((item) => (
                       <CircularProductCard
@@ -776,10 +879,15 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                         item={item}
                         theme={theme}
                         density="cover"
+                        spacious={grid.spacious}
                       />
                     ))}
-                    {hasEmptyLast && (
-                      <CornerEventStampTile eventTitle={eventTitle} theme={theme} />
+                    {grid.fillerSpan > 0 && (
+                      <CornerEventStampTile
+                        eventTitle={eventTitle}
+                        theme={theme}
+                        spanCols={grid.fillerSpan}
+                      />
                     )}
                   </div>
                 )}
@@ -796,12 +904,11 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           );
         }
 
-        // 2. BLOWOUT CIRCULAR (38881.jpg inspired — 4x7 portrait / 5x6 landscape)
+        // 2. BLOWOUT CIRCULAR (38881.jpg inspired)
         if (flyer.layoutId === "blowout-circular") {
-          const cols = isLandscape ? 5 : 4;
-          const rows = isLandscape ? 6 : 7;
-          const capacity = cols * rows;
-          const hasEmptyLast = pageItems.length > 0 && pageItems.length < capacity;
+          const defaultCols = isLandscape ? 5 : 4;
+          const maxRows = isLandscape ? 6 : 7;
+          const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
 
           return (
             <div
@@ -811,7 +918,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              {/* Top Logo + Glowing Dark Title Plaque */}
               <div
                 className={`relative z-10 flex flex-col items-center px-4 text-center ${
                   isLandscape ? "pt-2 pb-1" : "pt-2.5 pb-1.5"
@@ -855,7 +961,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               </div>
 
-              {/* 4x7 / 5x6 Card Grid */}
               <div className="relative z-10 flex-1 min-h-0 px-3 py-1">
                 {pageItems.length === 0 ? (
                   <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
@@ -863,9 +968,11 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
                 ) : (
                   <div
-                    className={`grid h-full gap-1.5 ${
-                      isLandscape ? "grid-cols-5 grid-rows-6" : "grid-cols-4 grid-rows-7"
-                    }`}
+                    className="grid h-full gap-1.5"
+                    style={{
+                      gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                      gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+                    }}
                   >
                     {pageItems.map((item) => (
                       <CircularProductCard
@@ -873,27 +980,31 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                         item={item}
                         theme={theme}
                         density="compact"
+                        spacious={grid.spacious}
                       />
                     ))}
-                    {hasEmptyLast && (
-                      <CornerEventStampTile eventTitle={eventTitle} theme={theme} />
+                    {grid.fillerSpan > 0 && (
+                      <CornerEventStampTile
+                        eventTitle={eventTitle}
+                        theme={theme}
+                        spanCols={grid.fillerSpan}
+                      />
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Bold Slanted Bottom Event Banner */}
               <div
                 className={`relative z-10 flex flex-col items-center justify-end bg-[#06090F] px-4 pb-1.5 text-center ${
-                  isLandscape ? "pt-4" : "pt-5"
+                  isLandscape ? "pt-3.5" : "pt-4"
                 }`}
                 style={{
-                  clipPath: "polygon(0 16%, 100% 0, 100% 100%, 0 100%)",
+                  clipPath: "polygon(0 14%, 100% 0, 100% 100%, 0 100%)",
                 }}
               >
                 <div
                   className={`font-black uppercase italic leading-[0.9] tracking-tight text-white ${
-                    isLandscape ? "text-[30px]" : "text-[40px]"
+                    isLandscape ? "text-[28px]" : "text-[38px]"
                   }`}
                 >
                   {eventTitle}
@@ -902,12 +1013,13 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   className="mt-1 -skew-x-12 rounded-xs px-6 py-0.5 shadow"
                   style={{ background: theme.ribbonBg, color: theme.ribbonText }}
                 >
-                  <span className="inline-block skew-x-12 text-[12px] font-black uppercase tracking-[0.22em]">
+                  <span className="inline-block skew-x-12 text-[11.5px] font-black uppercase tracking-[0.22em]">
                     {flyer.dateRange ? `SALES EVENT • ${flyer.dateRange}` : "SALES EVENT"}
                   </span>
                 </div>
                 <div className="mt-1 text-[8.5px] font-semibold text-slate-300">
-                  Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) • {STORE_INFO.phone} • {STORE_INFO.website}
+                  Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
+                  <span className="whitespace-nowrap">{STORE_INFO.phone}</span> • {STORE_INFO.website}
                   {pages.length > 1 ? ` • Page ${pIdx + 1}/${pages.length}` : ""}
                 </div>
               </div>
@@ -915,20 +1027,13 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           );
         }
 
-        // 3. SPLIT DEALS (38879.jpg left page inspired — Two 2-col zones with icon headers)
+        // 3. SPLIT DEALS (38879.jpg left page inspired)
         if (flyer.layoutId === "split-deals") {
           const split = splitItemsForDualZone(pageItems);
           const leftRows = Math.max(1, Math.ceil(split.leftItems.length / 2));
           const rightRows = Math.max(1, Math.ceil(split.rightItems.length / 2));
-          const maxRows = Math.min(7, Math.max(leftRows, rightRows, 4));
-          const gridRowClass =
-            maxRows <= 4
-              ? "grid-rows-4"
-              : maxRows === 5
-                ? "grid-rows-5"
-                : maxRows === 6
-                  ? "grid-rows-6"
-                  : "grid-rows-7";
+          const maxRows = Math.min(7, Math.max(leftRows, rightRows));
+          const spacious = maxRows <= 4;
 
           return (
             <div
@@ -938,7 +1043,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              {/* Slim Top Brand Bar */}
               <div className="relative z-10 flex items-center justify-between bg-black/35 px-3 py-1 text-white border-b border-white/15">
                 <div className="flex items-center gap-2">
                   <img
@@ -961,25 +1065,24 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 )}
               </div>
 
-              {/* Two Side-by-Side 2-Column Zones */}
               <div className="relative z-10 flex flex-1 min-h-0 gap-3 px-2.5 py-2">
                 {/* Left Zone */}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div
-                    className="flex h-[54px] shrink-0 items-center justify-center gap-2.5 rounded-2xl border border-white/30 px-3 shadow-lg"
+                    className="flex h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-2xl border border-white/30 px-3 shadow-lg"
                     style={{ background: theme.sectionHeaderLeftBg }}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
                       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                         <path d="M21.41 11.58l-9-9A2 2 0 0011 2H4a2 2 0 00-2 2v7a2 2 0 00.59 1.42l9 9a2 2 0 002.82 0l7-7a2 2 0 000-2.84zM6.5 8A1.5 1.5 0 118 6.5 1.5 1.5 0 016.5 8z" />
                       </svg>
                     </div>
                     <div className="leading-none italic">
-                      <div className="text-[13px] font-black uppercase text-white">
+                      <div className="text-[12.5px] font-black uppercase text-white">
                         {split.leftTitleTop}
                       </div>
                       <div
-                        className="text-[19px] font-black uppercase tracking-tight"
+                        className="text-[18px] font-black uppercase tracking-tight"
                         style={{ color: theme.accentGold }}
                       >
                         {split.leftTitleBottom}
@@ -987,7 +1090,10 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                     </div>
                   </div>
 
-                  <div className={`grid flex-1 min-h-0 grid-cols-2 ${gridRowClass} gap-1.5`}>
+                  <div
+                    className="grid flex-1 min-h-0 grid-cols-2 gap-1.5"
+                    style={{ gridTemplateRows: `repeat(${leftRows}, minmax(0, 1fr))` }}
+                  >
                     {split.leftItems.map((item, idx) => {
                       const isOddLast =
                         split.leftItems.length % 2 === 1 && idx === split.leftItems.length - 1;
@@ -999,6 +1105,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                             density="split"
                             showSavingsPercent
                             wide={isOddLast}
+                            spacious={spacious}
                           />
                         </div>
                       );
@@ -1006,7 +1113,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
                 </div>
 
-                {/* Vertical Divider */}
                 <div
                   className="w-[2px] shrink-0 rounded-full"
                   style={{ background: theme.dividerColor }}
@@ -1015,20 +1121,20 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 {/* Right Zone */}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div
-                    className="flex h-[54px] shrink-0 items-center justify-center gap-2.5 rounded-2xl border border-white/30 px-3 shadow-lg"
+                    className="flex h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-2xl border border-white/30 px-3 shadow-lg"
                     style={{ background: theme.sectionHeaderRightBg }}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
                       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                         <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 00-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v4h20V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-5 10v6c0 1.11.89 2 2 2h12c1.11 0 2-.89 2-2v-6H4z" />
                       </svg>
                     </div>
                     <div className="leading-none italic">
-                      <div className="text-[13px] font-black uppercase text-white">
+                      <div className="text-[12.5px] font-black uppercase text-white">
                         {split.rightTitleTop}
                       </div>
                       <div
-                        className="text-[19px] font-black uppercase tracking-tight"
+                        className="text-[18px] font-black uppercase tracking-tight"
                         style={{ color: theme.accentGold }}
                       >
                         {split.rightTitleBottom}
@@ -1036,7 +1142,10 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                     </div>
                   </div>
 
-                  <div className={`grid flex-1 min-h-0 grid-cols-2 ${gridRowClass} gap-1.5`}>
+                  <div
+                    className="grid flex-1 min-h-0 grid-cols-2 gap-1.5"
+                    style={{ gridTemplateRows: `repeat(${rightRows}, minmax(0, 1fr))` }}
+                  >
                     {split.rightItems.map((item, idx) => {
                       const isOddLast =
                         split.rightItems.length % 2 === 1 && idx === split.rightItems.length - 1;
@@ -1048,6 +1157,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                             density="split"
                             showSavingsPercent
                             wide={isOddLast}
+                            spacious={spacious}
                           />
                         </div>
                       );
@@ -1066,11 +1176,10 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           );
         }
 
-        // 4. MEGA BLOWOUT GRID UPGRADE (38879.jpg right page inspired — 4x8 portrait / 5x6 landscape)
-        const cols = isLandscape ? 5 : 4;
-        const rows = isLandscape ? 6 : 8;
-        const capacity = cols * rows;
-        const hasEmptyLast = pageItems.length > 0 && pageItems.length < capacity;
+        // 4. MEGA BLOWOUT GRID UPGRADE (38879.jpg right page inspired)
+        const defaultCols = isLandscape ? 5 : 4;
+        const maxRows = isLandscape ? 6 : 8;
+        const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
 
         return (
           <div
@@ -1080,7 +1189,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           >
             <CircularBackdropMotifs theme={theme} />
 
-            {/* Tilted Dark Plaque + Skewed Super Low Prices Ribbon */}
             <div
               className={`relative z-10 flex items-center justify-between px-4 ${
                 isLandscape ? "pt-2 pb-1" : "pt-2.5 pb-1.5"
@@ -1139,7 +1247,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
               </div>
             </div>
 
-            {/* 4x8 / 5x6 Glossy Grid + Corner Event Stamp Tile */}
             <div className="relative z-10 flex-1 min-h-0 px-2.5 py-1">
               {pageItems.length === 0 ? (
                 <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
@@ -1147,9 +1254,11 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               ) : (
                 <div
-                  className={`grid h-full gap-x-1.5 gap-y-[5px] ${
-                    isLandscape ? "grid-cols-5 grid-rows-6" : "grid-cols-4 grid-rows-8"
-                  }`}
+                  className="grid h-full gap-x-1.5 gap-y-[5px]"
+                  style={{
+                    gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                    gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+                  }}
                 >
                   {pageItems.map((item) => (
                     <CircularProductCard
@@ -1157,10 +1266,15 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                       item={item}
                       theme={theme}
                       density="compact"
+                      spacious={grid.spacious}
                     />
                   ))}
-                  {hasEmptyLast && (
-                    <CornerEventStampTile eventTitle={eventTitle} theme={theme} />
+                  {grid.fillerSpan > 0 && (
+                    <CornerEventStampTile
+                      eventTitle={eventTitle}
+                      theme={theme}
+                      spanCols={grid.fillerSpan}
+                    />
                   )}
                 </div>
               )}
