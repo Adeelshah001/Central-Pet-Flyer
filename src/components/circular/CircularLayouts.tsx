@@ -37,11 +37,47 @@ function cleanProductTitle(raw: string): string {
 function cleanSpecText(raw?: string): string {
   if (!raw) return "";
   let s = raw.trim();
-  // Strip outer redundant parentheses so we never print nested ((...)) or truncated unclosed parens
   if (s.startsWith("(") && s.endsWith(")")) {
     s = s.slice(1, -1).trim();
   }
   return s;
+}
+
+function getResponsiveTitleSize(
+  titleLen: number,
+  density: "cover" | "compact" | "split" | "square",
+  wide: boolean,
+  spacious: boolean,
+  stacked: boolean
+): string {
+  if (wide || isSquareDensity(density)) {
+    if (titleLen > 52) return "text-[10.5px] leading-[1.12]";
+    if (titleLen > 36) return "text-[11.5px] leading-[1.14]";
+    return "text-[12.5px] leading-[1.16]";
+  }
+  if (stacked) {
+    if (titleLen > 54) return "text-[9.2px] leading-[1.12]";
+    if (titleLen > 36) return "text-[10px] leading-[1.14]";
+    return "text-[11px] leading-[1.15]";
+  }
+  if (spacious) {
+    if (titleLen > 52) return "text-[9.2px] leading-[1.12]";
+    if (titleLen > 36) return "text-[10px] leading-[1.14]";
+    return "text-[11px] leading-[1.16]";
+  }
+  if (density === "compact") {
+    if (titleLen > 52) return "text-[7.8px] leading-[1.1]";
+    if (titleLen > 36) return "text-[8.4px] leading-[1.12]";
+    return "text-[9.2px] leading-[1.14]";
+  }
+  // cover & split horizontal
+  if (titleLen > 52) return "text-[8.2px] leading-[1.12]";
+  if (titleLen > 36) return "text-[8.8px] leading-[1.13]";
+  return "text-[9.8px] leading-[1.15]";
+}
+
+function isSquareDensity(d: "cover" | "compact" | "split" | "square"): boolean {
+  return d === "square";
 }
 
 function CircularBackdropMotifs({ theme }: { theme: CircularTheme }) {
@@ -107,6 +143,7 @@ function CircularProductCard({
   showSavingsPercent = false,
   wide = false,
   spacious = false,
+  stacked = false,
 }: {
   item: FlyerItem;
   theme: CircularTheme;
@@ -114,6 +151,7 @@ function CircularProductCard({
   showSavingsPercent?: boolean;
   wide?: boolean;
   spacious?: boolean;
+  stacked?: boolean;
 }) {
   const { reg, sale, hasDiscount, savings, percentOff } = calcItemPricing(
     item.regularPrice,
@@ -125,85 +163,190 @@ function CircularProductCard({
   const isSquare = density === "square";
   const title = cleanProductTitle(item.title);
   const spec = cleanSpecText(item.sizeOrSpec);
+  const titleSizeClass = getResponsiveTitleSize(
+    title.length,
+    density,
+    wide,
+    spacious,
+    stacked
+  );
+
+  const pillBgStyle =
+    theme.pillBg === "#166534"
+      ? "linear-gradient(180deg, #15803D 0%, #166534 100%)"
+      : "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)";
+
+  // VERTICAL STACKED CELL: For taller cells (e.g. Split Deals sparser side) — full-width text on top, clean image below, crisp price bar at bottom (zero "..." cut-off!)
+  if (stacked && !wide) {
+    return (
+      <div
+        className="flyer-card-avoid-break relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-[10px] px-[6px] py-[5px]"
+        style={{
+          background: "linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)",
+          border: "1px solid rgba(255, 255, 255, 0.72)",
+          boxShadow:
+            "0 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+        }}
+      >
+        {/* Top: Full-width title & spec — zero truncation */}
+        <div className="w-full min-w-0 text-left">
+          <h3
+            className={`w-full font-extrabold tracking-[-0.01em] text-[#0F172A] break-words ${titleSizeClass}`}
+          >
+            {title}
+          </h3>
+          {spec && (
+            <div className="mt-[1px] text-[8px] font-medium leading-[1.12] text-[#475569] break-words">
+              {spec}
+            </div>
+          )}
+        </div>
+
+        {/* Middle: Clean studio-cutout image with breathing room */}
+        <div className="relative my-[3px] flex min-h-0 flex-1 items-center justify-center overflow-hidden p-[3px]">
+          {item.imageUrl ? (
+            <img
+              src={item.imageUrl}
+              alt={title}
+              crossOrigin="anonymous"
+              className="h-full max-h-full w-full object-contain mix-blend-multiply"
+            />
+          ) : (
+            <div className="flex h-full max-h-[84px] w-full flex-col items-center justify-center rounded-[7px] bg-[#F4EFE4] p-1.5 text-center">
+              <img
+                src={fallbackIcon}
+                alt={item.category}
+                crossOrigin="anonymous"
+                className="h-9 w-9 object-contain"
+              />
+              <span className="mt-0.5 text-[7px] font-extrabold uppercase tracking-wider text-slate-500">
+                {item.category}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom: Tight pricing & glossy savings pill */}
+        <div className="flex w-full items-end justify-between gap-1 pt-[2px]">
+          <div className="flex flex-col items-start leading-none">
+            {hasDiscount && (
+              <span
+                className="text-[8.5px] font-semibold line-through tabular-nums"
+                style={{ color: theme.cardWasColor }}
+              >
+                Was {formatCircularPrice(reg)}
+              </span>
+            )}
+            <span
+              className={`font-black tracking-[-0.035em] tabular-nums ${
+                displayPrice >= 1000 ? "text-[15px]" : "text-[18.5px]"
+              } leading-none`}
+              style={{ color: theme.cardPriceColor }}
+            >
+              {formatCircularPrice(displayPrice)}
+            </span>
+          </div>
+
+          {hasDiscount ? (
+            <span
+              className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-[6px] py-[2.5px] text-[7.8px] font-extrabold leading-none tracking-tight tabular-nums shadow-xs"
+              style={{ background: pillBgStyle, color: theme.pillText }}
+            >
+              {showSavingsPercent
+                ? `Save ${formatCircularPrice(savings)} (${percentOff}%)`
+                : `Save ${formatCircularPrice(savings)}`}
+            </span>
+          ) : (
+            <span
+              className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-[6px] py-[2.5px] text-[7.5px] font-extrabold uppercase leading-none tracking-[0.03em]"
+              style={{
+                background: "linear-gradient(180deg, #1E3A5F 0%, #0B1F3A 100%)",
+                color: "#FFFFFF",
+              }}
+            >
+              In-Store Special
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // HORIZONTAL SPLIT CELL: Compact inner padding + dynamic image width so full title & spec fit cleanly without "..."
+  const imgWidthClass = wide
+    ? "w-[44%]"
+    : isSquare
+      ? "w-[44%]"
+      : title.length > 34
+        ? "w-[38%]"
+        : "w-[42%]";
 
   return (
     <div
-      className="flyer-card-avoid-break relative flex h-full w-full overflow-hidden rounded-[11px] px-[6px] py-[5px]"
+      className="flyer-card-avoid-break relative flex h-full w-full min-w-0 overflow-hidden rounded-[10px] px-[4px] py-[3px]"
       style={{
         background: "linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)",
         border: "1px solid rgba(255, 255, 255, 0.72)",
-        boxShadow: "0 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+        boxShadow:
+          "0 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
       }}
     >
-      {/* Left: Seamless studio-cutout product image area */}
+      {/* Left: Seamless studio-cutout product image area with 4px breathing room */}
       <div
-        className={`relative flex shrink-0 items-center justify-center overflow-hidden ${
-          wide ? "w-[46%]" : isSquare ? "w-[46%]" : "w-[45%]"
-        }`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden ${imgWidthClass}`}
       >
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
             alt={title}
             crossOrigin="anonymous"
-            className="h-full w-full object-contain p-[2px] mix-blend-multiply"
+            className="h-full w-full object-contain p-[4px] mix-blend-multiply"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-[7px] bg-[#F4EFE4] p-1 text-center">
+          <div className="flex h-full max-h-[82px] w-full flex-col items-center justify-center rounded-[6px] bg-[#F4EFE4] p-1 text-center">
             <img
               src={fallbackIcon}
               alt={item.category}
               crossOrigin="anonymous"
-              className={isCompact ? "h-8 w-8 object-contain" : "h-10 w-10 object-contain"}
+              className={isCompact ? "h-7 w-7 object-contain" : "h-9 w-9 object-contain"}
             />
-            <span className="mt-0.5 text-[7px] font-extrabold uppercase tracking-wider text-slate-500">
+            <span className="mt-0.5 text-[6.8px] font-extrabold uppercase tracking-wider text-slate-500">
               {item.category}
             </span>
           </div>
         )}
       </div>
 
-      {/* Right: Clean editorial left-aligned product info + bold retail pricing stack */}
+      {/* Right: Clean editorial left-aligned product info — full text, ZERO "..." cut-off */}
       <div
-        className={`flex min-w-0 flex-1 flex-col justify-center pl-[7px] text-left ${
+        className={`flex min-w-0 flex-1 flex-col justify-center pl-[5px] text-left ${
           wide
-            ? "gap-1.5 pr-2"
+            ? "gap-1 pr-2"
             : isSquare
-              ? "gap-2 pr-1.5"
+              ? "gap-1.5 pr-1.5"
               : spacious
-                ? "gap-1.5 pr-1"
+                ? "gap-1 pr-1"
                 : isCompact
-                  ? "gap-[3px] pr-[2px]"
-                  : "gap-[4px] pr-[3px]"
+                  ? "gap-[2px] pr-[2px]"
+                  : "gap-[3px] pr-[2px]"
         }`}
       >
         <div className="w-full min-w-0">
-          {/* Explicit max-h matching 2x line-height prevents 3rd-line pixel bleed beneath ellipsis */}
           <h3
-            className={`w-full overflow-hidden font-extrabold tracking-[-0.01em] text-[#0F172A] line-clamp-2 break-words ${
-              wide
-                ? "text-[12.5px] leading-[1.18] max-h-[2.36em]"
-                : isSquare
-                  ? "text-[13px] leading-[1.2] max-h-[2.4em]"
-                  : spacious
-                    ? "text-[11.5px] leading-[1.18] max-h-[2.36em]"
-                    : isCompact
-                      ? "text-[9.5px] leading-[1.16] max-h-[2.32em]"
-                      : "text-[10.2px] leading-[1.18] max-h-[2.36em]"
-            }`}
+            className={`w-full font-extrabold tracking-[-0.01em] text-[#0F172A] break-words ${titleSizeClass}`}
           >
             {title}
           </h3>
           {spec && (
             <div
-              className={`mt-[1px] truncate font-medium text-[#475569] ${
+              className={`mt-[1px] font-medium leading-[1.1] text-[#475569] break-words ${
                 wide || isSquare
-                  ? "text-[10px]"
+                  ? "text-[9.5px]"
                   : spacious
-                    ? "text-[9px]"
+                    ? "text-[8.5px]"
                     : isCompact
-                      ? "text-[7.8px]"
-                      : "text-[8.2px]"
+                      ? "text-[7.2px]"
+                      : "text-[7.8px]"
               }`}
             >
               {spec}
@@ -216,12 +359,12 @@ function CircularProductCard({
             <span
               className={`font-semibold line-through tabular-nums ${
                 wide || isSquare
-                  ? "text-[11px] leading-tight"
+                  ? "text-[10.5px] leading-tight"
                   : spacious
-                    ? "text-[10px] leading-tight"
+                    ? "text-[9.5px] leading-tight"
                     : isCompact
-                      ? "text-[8.5px] leading-none"
-                      : "text-[9.2px] leading-tight"
+                      ? "text-[8px] leading-none"
+                      : "text-[8.8px] leading-tight"
               }`}
               style={{ color: theme.cardWasColor }}
             >
@@ -232,16 +375,16 @@ function CircularProductCard({
           <div
             className={`font-black tracking-[-0.035em] tabular-nums ${
               wide
-                ? "text-[25px] leading-none"
+                ? "text-[24px] leading-none"
                 : isSquare
-                  ? "text-[26px] leading-[1.02]"
+                  ? "text-[24px] leading-[1.02]"
                   : spacious
-                    ? "text-[21px] leading-[1.02]"
+                    ? "text-[20px] leading-[1.02]"
                     : displayPrice >= 1000
-                      ? "text-[15px] leading-[1.02]"
+                      ? "text-[14px] leading-[1.02]"
                       : isCompact
-                        ? "text-[17.5px] leading-[1.02]"
-                        : "text-[19.5px] leading-[1.02]"
+                        ? "text-[16.5px] leading-[1.02]"
+                        : "text-[18.5px] leading-[1.02]"
             }`}
             style={{ color: theme.cardPriceColor }}
           >
@@ -250,24 +393,18 @@ function CircularProductCard({
 
           {hasDiscount ? (
             <span
-              className={`mt-[3px] inline-flex max-w-full items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full font-extrabold tracking-tight tabular-nums shadow-xs ${
+              className={`mt-[2px] inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full font-extrabold tracking-tight tabular-nums shadow-xs ${
                 wide || isSquare
-                  ? "px-3 py-[3.5px] text-[10.5px] leading-none"
+                  ? "px-2.5 py-[3px] text-[10px] leading-none"
                   : spacious
-                    ? "px-2.5 py-[3px] text-[9.5px] leading-none"
+                    ? "px-2 py-[2.5px] text-[9px] leading-none"
                     : showSavingsPercent
-                      ? "px-[6px] py-[2.5px] text-[7.5px] leading-none"
+                      ? "px-[5px] py-[2px] text-[7.2px] leading-none"
                       : isCompact
-                        ? "px-[7px] py-[2.5px] text-[8px] leading-none"
-                        : "px-[8px] py-[3px] text-[8.5px] leading-none"
+                        ? "px-[6px] py-[2px] text-[7.8px] leading-none"
+                        : "px-[7px] py-[2.5px] text-[8.2px] leading-none"
               }`}
-              style={{
-                background:
-                  theme.pillBg === "#166534"
-                    ? "linear-gradient(180deg, #15803D 0%, #166534 100%)"
-                    : "linear-gradient(180deg, #DC2626 0%, #B91C1C 100%)",
-                color: theme.pillText,
-              }}
+              style={{ background: pillBgStyle, color: theme.pillText }}
             >
               {showSavingsPercent
                 ? `Save ${formatCircularPrice(savings)} (${percentOff}%)`
@@ -275,12 +412,12 @@ function CircularProductCard({
             </span>
           ) : (
             <span
-              className={`mt-[3px] inline-flex items-center justify-center whitespace-nowrap rounded-full font-extrabold uppercase tracking-[0.04em] ${
+              className={`mt-[2px] inline-flex items-center justify-center whitespace-nowrap rounded-full font-extrabold uppercase tracking-[0.04em] ${
                 wide || isSquare
-                  ? "px-3 py-[3.5px] text-[9.5px] leading-none"
+                  ? "px-2.5 py-[3px] text-[9px] leading-none"
                   : isCompact
-                    ? "px-[7px] py-[2.5px] text-[7.5px] leading-none"
-                    : "px-[8px] py-[3px] text-[8px] leading-none"
+                    ? "px-[6px] py-[2px] text-[7.2px] leading-none"
+                    : "px-[7px] py-[2.5px] text-[7.8px] leading-none"
               }`}
               style={{
                 background: "linear-gradient(180deg, #1E3A5F 0%, #0B1F3A 100%)",
@@ -316,12 +453,12 @@ function CornerEventStampTile({
 
   return (
     <div
-      className={`flyer-card-avoid-break flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[9px] bg-[#070B12] p-2 text-center shadow-inner ${spanClass}`}
+      className={`flyer-card-avoid-break flex h-full w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-[10px] bg-[#070B12] p-2 text-center shadow-inner ${spanClass}`}
       style={{ border: `2px solid ${theme.accentGold}` }}
     >
       <div
-        className={`font-black uppercase italic leading-[0.98] tracking-tight text-white line-clamp-2 ${
-          spanCols >= 2 ? "text-[18px]" : "text-[14px]"
+        className={`font-black uppercase italic leading-[0.98] tracking-tight text-white ${
+          spanCols >= 2 ? "text-[18px]" : "text-[13.5px]"
         }`}
       >
         {eventTitle}
@@ -333,7 +470,7 @@ function CornerEventStampTile({
         <span className="inline-block skew-x-12">DEALS</span>
       </div>
       <div className="mt-1 text-[8.5px] font-bold uppercase tracking-wider text-slate-300">
-        {STORE_INFO.website} • {STORE_INFO.phone}
+        {STORE_INFO.website} • <span className="whitespace-nowrap">{STORE_INFO.phone}</span>
       </div>
     </div>
   );
@@ -355,7 +492,7 @@ function SlimStoreFooter({
       className="relative z-10 flex items-center justify-between gap-2 px-3 py-1 text-[8.5px] text-white"
       style={{ background: theme.footerBg }}
     >
-      <span className="font-extrabold truncate">
+      <span className="font-extrabold">
         <span style={{ color: theme.footerAccent }}>CENTRAL PET INC.</span> • Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
         <span className="whitespace-nowrap">{STORE_INFO.phone}</span>
       </span>
@@ -542,7 +679,6 @@ function getDynamicGridSpec(
   if (itemCount <= 0) {
     return { cols: defaultCols, rows: maxRows, fillerSpan: 0, spacious: false };
   }
-  // If a page has fewer items (e.g. balanced 15 items), adapt cols & rows to fill 100% of sheet height cleanly!
   let cols = defaultCols;
   if (itemCount <= 6) cols = Math.min(defaultCols, 2);
   else if (itemCount <= 12) cols = Math.min(defaultCols, 3);
@@ -714,6 +850,10 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           const defaultCols = isLandscape ? 5 : 4;
           const maxRows = isLandscape ? 5 : 6;
           const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
+          // Portrait cells that are tall (rows <= 3 on portrait or narrow 5-col landscape with rows <= 3) use stacked vertical layout
+          const useStacked =
+            (!isLandscape && grid.rows <= 4 && grid.cols >= 3) ||
+            (isLandscape && grid.cols >= 5 && grid.rows <= 3);
           const teaserItems = pageItems.slice(0, 3);
           const lowestPrice = pageItems.length
             ? Math.min(...pageItems.map((i) => (i.salePrice > 0 ? i.salePrice : i.regularPrice)))
@@ -727,7 +867,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              {/* Balanced 3-zone White Top Location Strip */}
               <div className="relative z-10 grid grid-cols-[auto_1fr_1fr] items-center gap-3 bg-white px-4 py-1.5 text-[#0B1F3A] shadow-sm">
                 <img
                   src={logo.src}
@@ -775,7 +914,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               </div>
 
-              {/* Tight, High-Impact Hero Event Banner */}
               <div
                 className={`relative z-10 flex flex-col items-center justify-center px-4 text-center ${
                   isLandscape ? "pt-1.5 pb-1" : "pt-2.5 pb-1.5"
@@ -859,7 +997,6 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               </div>
 
-              {/* Balanced Card Grid */}
               <div className="relative z-10 flex-1 min-h-0 px-3 py-1.5">
                 {pageItems.length === 0 ? (
                   <div className="flex h-full items-center justify-center rounded-xl border-2 border-dashed border-white/30 text-lg font-bold text-white/80">
@@ -867,7 +1004,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
                 ) : (
                   <div
-                    className="grid h-full gap-1.5"
+                    className="grid h-full w-full gap-1.5"
                     style={{
                       gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
                       gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
@@ -880,6 +1017,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                         theme={theme}
                         density="cover"
                         spacious={grid.spacious}
+                        stacked={useStacked}
                       />
                     ))}
                     {grid.fillerSpan > 0 && (
@@ -909,6 +1047,9 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           const defaultCols = isLandscape ? 5 : 4;
           const maxRows = isLandscape ? 6 : 7;
           const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
+          const useStacked =
+            (!isLandscape && grid.rows <= 4 && grid.cols >= 3) ||
+            (isLandscape && grid.cols >= 5 && grid.rows <= 3);
 
           return (
             <div
@@ -968,7 +1109,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </div>
                 ) : (
                   <div
-                    className="grid h-full gap-1.5"
+                    className="grid h-full w-full gap-1.5"
                     style={{
                       gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
                       gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
@@ -981,6 +1122,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                         theme={theme}
                         density="compact"
                         spacious={grid.spacious}
+                        stacked={useStacked}
                       />
                     ))}
                     {grid.fillerSpan > 0 && (
@@ -1032,8 +1174,9 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
           const split = splitItemsForDualZone(pageItems);
           const leftRows = Math.max(1, Math.ceil(split.leftItems.length / 2));
           const rightRows = Math.max(1, Math.ceil(split.rightItems.length / 2));
-          const maxRows = Math.min(7, Math.max(leftRows, rightRows));
-          const spacious = maxRows <= 4;
+          // Vertical cells (tall narrow cards on Portrait when <= 5 rows) stack text on top & image below!
+          const leftStacked = !isLandscape && leftRows <= 5;
+          const rightStacked = !isLandscape && rightRows <= 5;
 
           return (
             <div
@@ -1098,14 +1241,15 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                       const isOddLast =
                         split.leftItems.length % 2 === 1 && idx === split.leftItems.length - 1;
                       return (
-                        <div key={item.id} className={isOddLast ? "col-span-2" : ""}>
+                        <div key={item.id} className={`min-w-0 ${isOddLast ? "col-span-2" : ""}`}>
                           <CircularProductCard
                             item={item}
                             theme={theme}
                             density="split"
                             showSavingsPercent
                             wide={isOddLast}
-                            spacious={spacious}
+                            spacious={leftRows <= 4}
+                            stacked={leftStacked}
                           />
                         </div>
                       );
@@ -1150,14 +1294,15 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                       const isOddLast =
                         split.rightItems.length % 2 === 1 && idx === split.rightItems.length - 1;
                       return (
-                        <div key={item.id} className={isOddLast ? "col-span-2" : ""}>
+                        <div key={item.id} className={`min-w-0 ${isOddLast ? "col-span-2" : ""}`}>
                           <CircularProductCard
                             item={item}
                             theme={theme}
                             density="split"
                             showSavingsPercent
                             wide={isOddLast}
-                            spacious={spacious}
+                            spacious={rightRows <= 4}
+                            stacked={rightStacked}
                           />
                         </div>
                       );
@@ -1180,6 +1325,9 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
         const defaultCols = isLandscape ? 5 : 4;
         const maxRows = isLandscape ? 6 : 8;
         const grid = getDynamicGridSpec(pageItems.length, defaultCols, maxRows);
+        const useStacked =
+          (!isLandscape && grid.rows <= 4 && grid.cols >= 3) ||
+          (isLandscape && grid.cols >= 5 && grid.rows <= 3);
 
         return (
           <div
@@ -1254,7 +1402,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
               ) : (
                 <div
-                  className="grid h-full gap-x-1.5 gap-y-[5px]"
+                  className="grid h-full w-full gap-x-1.5 gap-y-[5px]"
                   style={{
                     gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
                     gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
@@ -1267,6 +1415,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                       theme={theme}
                       density="compact"
                       spacious={grid.spacious}
+                      stacked={useStacked}
                     />
                   ))}
                   {grid.fillerSpan > 0 && (
