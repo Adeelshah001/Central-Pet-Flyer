@@ -8,7 +8,7 @@ import {
   WORD_ART_STYLES,
 } from "@/lib/events-and-assets";
 import { calcItemPricing, formatCad } from "@/lib/catalog";
-import { formatFlyerTitle } from "@/lib/circular-theme";
+import { formatFlyerCardText } from "@/lib/circular-theme";
 import CircularLayouts, { isCircularLayout } from "@/components/circular/CircularLayouts";
 import type { FlyerDocument, FlyerItem } from "@/lib/types";
 
@@ -73,7 +73,7 @@ function PriceBlock({
               large ? "text-sm px-2.5 py-0.5" : "text-[10px] px-1.5 py-0.5"
             } rounded-full bg-[#FBC02D] text-[#111827] font-black uppercase`}
           >
-            SAVE {formatCad(savings)} ({percentOff}%)
+            {large ? `SAVE ${formatCad(savings)}` : `SAVE ${formatCad(savings)} (${percentOff}%)`}
           </span>
         </div>
       )}
@@ -132,7 +132,7 @@ function CircularHeroCard({
   tall?: boolean;
 }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
-  const title = formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 48 });
+  const { title, subtitle } = formatFlyerCardText(item.title, item.sizeOrSpec, 48);
   const titleSizeClass =
     title.length > 44 ? "text-[12px] leading-[1.15]" : "text-sm leading-tight";
   return (
@@ -159,9 +159,9 @@ function CircularHeroCard({
             <ProductImage item={item} className="w-full h-36" />
           </div>
           <div>
-            {item.sizeOrSpec && (
+            {subtitle && (
               <div className="text-[11px] font-semibold text-slate-600 mb-0.5 leading-snug">
-                {item.sizeOrSpec}
+                {subtitle}
               </div>
             )}
             {(() => {
@@ -188,9 +188,9 @@ function CircularHeroCard({
       ) : (
         <div className="grid grid-cols-12 gap-2 items-center mt-1.5">
           <div className="col-span-6 min-w-0 flex flex-col justify-center">
-            {item.sizeOrSpec && (
+            {subtitle && (
               <div className="text-[11px] font-semibold text-slate-600 mb-1 leading-snug">
-                {item.sizeOrSpec}
+                {subtitle}
               </div>
             )}
             {(() => {
@@ -222,7 +222,7 @@ function CircularHeroCard({
 
 function CircularMiniCard({ item }: { item: FlyerItem }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
-  const title = formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 42 });
+  const { title } = formatFlyerCardText(item.title, item.sizeOrSpec, 42);
   const titleSizeClass =
     title.length > 40
       ? "text-[10.5px] leading-[1.15]"
@@ -596,7 +596,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                             slideItems.length <= 4 ? "text-[13px]" : "text-[11px]"
                           } font-extrabold text-[#111827] leading-[1.18] break-words`}
                         >
-                          {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 46 })}
+                          {formatFlyerCardText(item.title, item.sizeOrSpec, 46).title}
                         </h4>
                         <PriceBlock
                           item={item}
@@ -636,7 +636,15 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
               ? 25
               : 24;
 
-  const pages = flyer.items.length > 0 ? chunkArray(flyer.items, itemsPerPage) : [[]];
+  const pages =
+    flyer.items.length > 0
+      ? flyer.layoutId === "spotlight"
+        ? chunkArray(flyer.items, 1)
+        : chunkArray(
+            flyer.items,
+            Math.ceil(flyer.items.length / Math.ceil(flyer.items.length / itemsPerPage))
+          )
+      : [[]];
 
   const featureCols = isLandscape ? "grid-cols-3" : "grid-cols-2";
   const categoryCols = isLandscape ? "grid-cols-4" : "grid-cols-3";
@@ -705,12 +713,19 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                             </div>
                           </div>
                         </div>
-                        <h2 className="text-2xl sm:text-3xl font-black text-[#111827] leading-tight">
-                          {formatFlyerTitle(item.title, { maxChars: 80 })}
-                        </h2>
-                        {item.sizeOrSpec && (
-                          <p className="text-sm font-bold text-[#1565C0] mt-1">{item.sizeOrSpec}</p>
-                        )}
+                        {(() => {
+                          const { title, subtitle } = formatFlyerCardText(item.title, item.sizeOrSpec, 76);
+                          return (
+                            <>
+                              <h2 className="text-2xl sm:text-3xl font-black text-[#111827] leading-tight">
+                                {title}
+                              </h2>
+                              {subtitle && (
+                                <p className="text-sm font-bold text-[#1565C0] mt-1">{subtitle}</p>
+                              )}
+                            </>
+                          );
+                        })()}
                         {item.highlights && item.highlights.length > 0 && (
                           <ul className="mt-2.5 space-y-1 text-sm font-medium text-slate-700 list-disc pl-5">
                             {item.highlights.slice(0, 4).map((h, i) => (
@@ -746,14 +761,21 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                         item={item}
                         className={`w-full ${isLandscape ? "h-32" : "h-36"} mb-1`}
                       />
-                      <h3 className="text-[13px] font-extrabold text-[#111827] leading-[1.18] break-words">
-                        {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 50 })}
-                      </h3>
-                      {item.sizeOrSpec && (
-                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-snug break-words">
-                          {item.sizeOrSpec}
-                        </p>
-                      )}
+                      {(() => {
+                        const { title, subtitle } = formatFlyerCardText(item.title, item.sizeOrSpec, 50);
+                        return (
+                          <>
+                            <h3 className="text-[13px] font-extrabold text-[#111827] leading-[1.18] break-words">
+                              {title}
+                            </h3>
+                            {subtitle && (
+                              <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-snug break-words">
+                                {subtitle}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                       <PriceBlock item={item} />
                     </div>
                   ))}
@@ -784,7 +806,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                               {item.brand}
                             </div>
                             <h4 className="text-[11px] font-extrabold text-[#111827] leading-[1.16] break-words">
-                              {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 44 })}
+                              {formatFlyerCardText(item.title, item.sizeOrSpec, 44).title}
                             </h4>
                             <PriceBlock item={item} compact />
                           </div>
@@ -817,7 +839,7 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                         </div>
                         <ProductImage item={item} className="w-full h-20 mb-1" />
                         <h4 className="text-[10.5px] font-extrabold text-[#111827] leading-[1.15] break-words">
-                          {formatFlyerTitle(item.title, { spec: item.sizeOrSpec, maxChars: 42 })}
+                          {formatFlyerCardText(item.title, item.sizeOrSpec, 42).title}
                         </h4>
                         <div className="mt-auto pt-1 flex items-baseline justify-between gap-1">
                           {hasDiscount && (

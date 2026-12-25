@@ -242,58 +242,139 @@ export function formatFlyerTitle(
   rawTitle: string,
   options?: { spec?: string; maxChars?: number }
 ): string {
-  let title = rawTitle
+  return formatFlyerCardText(rawTitle, options?.spec, options?.maxChars).title;
+}
+
+/**
+ * Formats a product's title + subtitle pair together for flyer cards:
+ * 1. Strips leading dashes/bullets and fixes stray lowercase words like "underwater".
+ * 2. Moves leading tags like "(Baby Handfed) Blue Quaker Parrot" into a clean subtitle.
+ * 3. When a subtitle ALREADY exists, removes redundant bracketed info from the title
+ *    (sizes, weights, "(Live Underwater Action)", "(Cat & Dog Formulas)", "(Cage Only)", etc.)
+ *    and removes words in the subtitle that repeat the title (e.g. "(Cordless)", double "Foam",
+ *    exact duplicate "Medium/Large").
+ * 4. When NO subtitle exists, moves trailing dimension/tag brackets like "(21\"H X 5\"W)"
+ *    onto the subtitle line for visual consistency across cards.
+ * 5. Applies logical retail shortening if the title still exceeds maxChars — zero "..." cutoffs.
+ */
+export function formatFlyerCardText(
+  rawTitle: string,
+  rawSpec?: string,
+  maxChars = 46
+): { title: string; subtitle: string } {
+  let title = (rawTitle || "")
     .replace(/^[\s\-–—•]+/, "")
+    .replace(/¨/g, '"')
+    .replace(/\s+/g, " ")
+    .replace(/\bunderwater\b/g, "Underwater")
+    .trim();
+
+  let subtitle = (rawSpec || "")
+    .replace(/¨/g, '"')
     .replace(/\s+/g, " ")
     .trim();
 
-  const maxChars = options?.maxChars ?? 46;
-  if (title.length <= maxChars) return title;
-
-  const specLower = (options?.spec || "").toLowerCase();
-
-  // 1. Strip parentheticals that duplicate the spec line or only add extra measurement details
-  title = title
-    .replace(/\s*\(([^)]+)\)/g, (match, inner: string) => {
-      const innerClean = inner.trim().toLowerCase();
-      const isDuplicateSpec =
-        specLower.length > 0 && innerClean.length >= 2 && specLower.includes(innerClean);
-      const isMeasurement = /\d/.test(innerClean) || /\b(oz|ml|g|kg|lb|lbs|cm|mm|in|gal|w|pack|pcs|ct)\b/i.test(innerClean);
-      return isDuplicateSpec || isMeasurement ? "" : match;
-    })
-    .replace(/\s+/g, " ")
-    .replace(/[\s,\-–—]+$/, "")
-    .trim();
-
-  if (title.length <= maxChars) return title;
-
-  // 2. Apply logical retail shortenings step-by-step until it fits cleanly
-  const rules: [RegExp, string][] = [
-    [/\s+and\s+/gi, " & "],
-    [/\bpieces\b/gi, "pcs"],
-    [/\bounces\b/gi, "oz"],
-    [/\bgallons?\b/gi, "Gal"],
-    [/\bAquarium Maintenance System\b/gi, "Aquarium System"],
-    [/\bMaintenance System\b/gi, "System"],
-    [/\bUVB\s+Fluorescent\s+Lamp\b/gi, "UVB Lamp"],
-    [/\bFluorescent\s+Lamp\b/gi, "Lamp"],
-    [/\bReplacement\s+/gi, ""],
-    [/\bFormula\s+/gi, ""],
-    [/\bDecorative\s+/gi, ""],
-    [/\bAutomatic\s+/gi, "Auto "],
-    [/\bTemperature\b/gi, "Temp."],
-    [/\s+tin$/i, ""],
-  ];
-
-  for (const [pattern, replacement] of rules) {
-    if (title.length <= maxChars) break;
-    title = title
-      .replace(pattern, replacement)
-      .replace(/\s+/g, " ")
-      .replace(/,\s*,/g, ",")
-      .replace(/[\s,\-–—]+$/, "")
-      .trim();
+  if (subtitle.startsWith("(") && subtitle.endsWith(")")) {
+    subtitle = subtitle.slice(1, -1).trim();
   }
 
-  return title;
+  // 1. Move leading parenthetical tags like "(Baby Handfed) Blue Quaker Parrot" to subtitle
+  const leadingParen = title.match(/^\(([^)]+)\)\s+(.+)$/);
+  if (leadingParen) {
+    const tag = leadingParen[1].trim();
+    title = leadingParen[2].trim();
+    if (!subtitle) {
+      subtitle = tag;
+    }
+  }
+
+  // 2. Handle parentheticals inside the title depending on whether a subtitle exists
+  if (subtitle) {
+    const subLower = subtitle.toLowerCase();
+    title = title
+      .replace(/\s*\(([^)]+)\)/g, (match, inner: string) => {
+        const innerClean = inner.trim().toLowerCase();
+        const isDuplicateSpec =
+          innerClean.length >= 2 &&
+          (subLower.includes(innerClean) ||
+            innerClean.includes(subLower) ||
+            // e.g. "(5 inch)" vs '125 mm (5")'
+            (/^(\d+(?:\.\d+)?)\s*(?:inch|in)\b/.test(innerClean) &&
+              subLower.includes(`${innerClean.match(/^(\d+(?:\.\d+)?)/)?.[1]}"`)));
+        const isMeasurement =
+          /\d/.test(innerClean) ||
+          /\b(oz|ml|g|kg|lb|lbs|cm|mm|in|inch|gal|w|pack|pcs|ct)\b/i.test(innerClean);
+        const isFillerTag =
+          /\b(live underwater|underwater action|underwater movement|cage only|cat\s*&\s*dog|cat or dog|formulas?|spacious home)\b/i.test(
+            innerClean
+          );
+        return isDuplicateSpec || isMeasurement || isFillerTag ? "" : match;
+      })
+      .replace(/\s+/g, " ")
+      .replace(/[\s,\-–—]+$/, "")
+      .trim();
+
+    // 3. Deduplicate subtitle against the title
+    const titleLower = title.toLowerCase();
+    if (titleLower.includes(subLower)) {
+      subtitle = "";
+    } else {
+      // Strip parentheticals in subtitle that repeat a word already in title (e.g. "Battery Powered (Cordless)")
+      subtitle = subtitle
+        .replace(/\s*\(([^)]+)\)/g, (match, inner: string) => {
+          const innerClean = inner.trim().toLowerCase();
+          return innerClean.length >= 3 && titleLower.includes(innerClean) ? "" : match;
+        })
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Avoid repeating "Foam" in "Aerosol Foam (Cat or Dog Formula)" when title already has "Foam"
+      if (/\bfoam\b/i.test(title) && /^aerosol\s+foam\b/i.test(subtitle)) {
+        subtitle = subtitle.replace(/^aerosol\s+foam\b/i, "Aerosol").trim();
+      }
+    }
+  } else {
+    // No subtitle available: move trailing size/dimension/tag parenthetical onto subtitle line
+    const trailingParen = title.match(/^(.+?)\s*\(([^)]+)\)$/);
+    if (trailingParen) {
+      const base = trailingParen[1].trim();
+      const inner = trailingParen[2].trim();
+      if (base.length >= 3 && inner.length <= 36) {
+        title = base;
+        subtitle = inner;
+      }
+    }
+  }
+
+  // 4. Logical retail shortenings if the title still runs long (never chop words or add "...")
+  if (title.length > maxChars) {
+    const rules: [RegExp, string][] = [
+      [/\s+and\s+/gi, " & "],
+      [/\bpieces\b/gi, "pcs"],
+      [/\bounces\b/gi, "oz"],
+      [/\bgallons?\b/gi, "Gal"],
+      [/\bAquarium Maintenance System\b/gi, "Aquarium System"],
+      [/\bMaintenance System\b/gi, "System"],
+      [/\bUVB\s+Fluorescent\s+Lamp\b/gi, "UVB Lamp"],
+      [/\bFluorescent\s+Lamp\b/gi, "Lamp"],
+      [/\bReplacement\s+/gi, ""],
+      [/\bFormula\s+/gi, ""],
+      [/\bDecorative\s+/gi, ""],
+      [/\bAutomatic\s+/gi, "Auto "],
+      [/\bTemperature\b/gi, "Temp."],
+      [/\s+tin$/i, ""],
+    ];
+
+    for (const [pattern, replacement] of rules) {
+      if (title.length <= maxChars) break;
+      title = title
+        .replace(pattern, replacement)
+        .replace(/\s+/g, " ")
+        .replace(/,\s*,/g, ",")
+        .replace(/[\s,\-–—]+$/, "")
+        .trim();
+    }
+  }
+
+  return { title, subtitle };
 }

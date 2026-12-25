@@ -3,7 +3,7 @@
 import { calcItemPricing } from "@/lib/catalog";
 import {
   formatCircularPrice,
-  formatFlyerTitle,
+  formatFlyerCardText,
   getCircularTheme,
   type CircularTheme,
 } from "@/lib/circular-theme";
@@ -31,14 +31,7 @@ function balancePages<T>(items: T[], maxPerPage: number): T[][] {
   return pages;
 }
 
-function cleanSpecText(raw?: string): string {
-  if (!raw) return "";
-  let s = raw.trim();
-  if (s.startsWith("(") && s.endsWith(")")) {
-    s = s.slice(1, -1).trim();
-  }
-  return s;
-}
+
 
 function getResponsiveTitleSize(
   titleLen: number,
@@ -158,9 +151,12 @@ function CircularProductCard({
   const fallbackIcon = CATEGORY_ICONS[item.category] || CATEGORY_ICONS.Other;
   const isCompact = density === "compact" && !spacious;
   const isSquare = density === "square";
-  const spec = cleanSpecText(item.sizeOrSpec);
-  const maxTitleChars = wide || isSquare || stacked ? 56 : isCompact ? 42 : 46;
-  const title = formatFlyerTitle(item.title, { spec, maxChars: maxTitleChars });
+  const maxTitleChars = wide || isSquare ? 54 : stacked ? 48 : isCompact ? 42 : 46;
+  const { title, subtitle: spec } = formatFlyerCardText(
+    item.title,
+    item.sizeOrSpec,
+    maxTitleChars
+  );
   const titleSizeClass = getResponsiveTitleSize(
     title.length,
     density,
@@ -207,7 +203,7 @@ function CircularProductCard({
               src={item.imageUrl}
               alt={title}
               crossOrigin="anonymous"
-              className="h-full max-h-full w-full object-contain mix-blend-multiply"
+              className="h-full max-h-full w-full rounded-[5px] object-contain mix-blend-multiply"
             />
           ) : (
             <div className="flex h-full max-h-[84px] w-full flex-col items-center justify-center rounded-[7px] bg-[#F4EFE4] p-1.5 text-center">
@@ -298,7 +294,7 @@ function CircularProductCard({
             src={item.imageUrl}
             alt={title}
             crossOrigin="anonymous"
-            className="h-full w-full object-contain p-[4px] mix-blend-multiply"
+            className="h-full w-full rounded-[5px] object-contain p-[4px] mix-blend-multiply"
           />
         ) : (
           <div className="flex h-full max-h-[82px] w-full flex-col items-center justify-center rounded-[6px] bg-[#F4EFE4] p-1 text-center">
@@ -341,10 +337,10 @@ function CircularProductCard({
                 wide || isSquare
                   ? "text-[9.5px]"
                   : spacious
-                    ? "text-[8.5px]"
+                    ? "text-[8.8px]"
                     : isCompact
-                      ? "text-[7.2px]"
-                      : "text-[7.8px]"
+                      ? "text-[7.8px]"
+                      : "text-[8.2px]"
               }`}
             >
               {spec}
@@ -485,18 +481,22 @@ function SlimStoreFooter({
   pageIndex: number;
   totalPages: number;
 }) {
+  const cleanedNote = (promoNote || "Prices in CAD. While supplies last. E&OE.")
+    .replace(/\s*\.?\s*Central Pet Inc\.?\s*$/i, "")
+    .trim();
+
   return (
     <div
-      className="relative z-10 flex items-center justify-between gap-2 px-3 py-1 text-[8.5px] text-white"
+      className="relative z-10 flex items-center justify-between gap-3 px-3.5 py-1.5 text-[8.8px] leading-tight text-white"
       style={{ background: theme.footerBg }}
     >
-      <span className="font-extrabold">
-        <span style={{ color: theme.footerAccent }}>CENTRAL PET INC.</span> • Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
-        <span className="whitespace-nowrap">{STORE_INFO.phone}</span>
+      <span className="whitespace-nowrap font-extrabold">
+        <span style={{ color: theme.footerAccent }}>CENTRAL PET INC.</span> • Agincourt (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
+        <span style={{ color: theme.footerAccent }}>{STORE_INFO.phone}</span>
       </span>
-      <span className="shrink-0 whitespace-nowrap font-semibold text-slate-300">
+      <span className="min-w-0 truncate font-semibold text-slate-300">
         {totalPages > 1 ? `Page ${pageIndex + 1}/${totalPages} • ` : ""}
-        {promoNote || "Prices in CAD. While supplies last. E&OE."}
+        {cleanedNote || "Prices in CAD. While supplies last. E&OE."}
       </span>
     </div>
   );
@@ -738,7 +738,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-2">
+              <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-3">
                 <div className="flex items-center gap-2">
                   <img
                     src={logo.src}
@@ -804,10 +804,10 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
               </div>
 
               <div
-                className="relative z-10 flex items-center justify-between px-4 py-2 text-[11px] font-bold text-white"
+                className="relative z-10 flex items-center justify-between px-4 py-2 text-[10.5px] font-bold text-white"
                 style={{ background: theme.footerBg }}
               >
-                <span>2 Scarborough Locations: Agincourt Mall &amp; Eglinton</span>
+                <span>Agincourt Mall &amp; Eglinton • {STORE_INFO.phone}</span>
                 <span style={{ color: theme.footerAccent }}>
                   {slides.length > 1 ? `Slide ${sIdx + 1}/${slides.length} • ` : ""}
                   {STORE_INFO.website}
@@ -937,35 +937,45 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   </span>
                 </div>
 
-                <div className="mt-1.5 flex w-full max-w-[680px] items-center justify-between gap-4 rounded-xl bg-black/25 px-3.5 py-1 border border-white/15">
-                  <div className="flex items-center gap-2 text-left">
-                    <div
-                      className="flex h-6 w-6 items-center justify-center rounded-md border text-white"
-                      style={{
-                        borderColor: theme.accentGold,
-                        backgroundColor: "rgba(0,0,0,0.35)",
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                        <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10z" />
-                      </svg>
-                    </div>
-                    <div className="leading-none">
-                      <div className="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-200">
-                        {flyer.dateRange ? "EVENT DATES" : "STARTING"}
-                      </div>
+                <div
+                  className={`mt-1.5 flex w-full max-w-[680px] items-center gap-4 rounded-xl bg-black/25 px-3.5 py-1 border border-white/15 ${
+                    flyer.dateRange ? "justify-between" : "justify-center"
+                  }`}
+                >
+                  {flyer.dateRange ? (
+                    <div className="flex items-center gap-2 text-left">
                       <div
-                        className="text-[14px] font-black uppercase tracking-tight"
-                        style={{ color: theme.accentGold }}
+                        className="flex h-6 w-6 items-center justify-center rounded-md border text-white"
+                        style={{
+                          borderColor: theme.accentGold,
+                          backgroundColor: "rgba(0,0,0,0.35)",
+                        }}
                       >
-                        {flyer.dateRange || "TODAY"}
+                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+                          <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10z" />
+                        </svg>
+                      </div>
+                      <div className="leading-none">
+                        <div className="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-200">
+                          EVENT DATES
+                        </div>
+                        <div
+                          className="text-[14px] font-black uppercase tracking-tight"
+                          style={{ color: theme.accentGold }}
+                        >
+                          {flyer.dateRange}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-100">
+                      In-Store &amp; Local Pickup • While Supplies Last
+                    </div>
+                  )}
 
                   {teaserItems.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <div className="flex -space-x-1.5">
+                      <div className="flex -space-x-1">
                         {teaserItems.map((it) => (
                           <div
                             key={it.id}
@@ -1076,7 +1086,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 </div>
 
                 <div
-                  className="w-full max-w-[590px] rounded-2xl px-6 py-1.5"
+                  className="w-full max-w-[600px] rounded-2xl px-6 py-1.5"
                   style={{
                     backgroundColor: theme.headerSurface,
                     border: `2px solid ${theme.plaqueBorder}`,
@@ -1084,19 +1094,19 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   }}
                 >
                   <div
-                    className={`font-black uppercase leading-none tracking-wide text-white ${
-                      isLandscape ? "text-[14px]" : "text-[17px]"
-                    }`}
-                  >
-                    YOUR DAILY
-                  </div>
-                  <div
-                    className={`font-black uppercase leading-tight tracking-wide ${
-                      isLandscape ? "text-[22px]" : "text-[27px]"
+                    className={`font-black uppercase italic leading-tight tracking-wide ${
+                      isLandscape ? "text-[21px]" : "text-[26px]"
                     }`}
                     style={{ color: theme.accentGold }}
                   >
-                    PET ESSENTIALS
+                    {eventTitle}
+                  </div>
+                  <div
+                    className={`font-extrabold uppercase leading-none tracking-[0.16em] text-white ${
+                      isLandscape ? "text-[10.5px]" : "text-[11.5px]"
+                    }`}
+                  >
+                    {flyer.dateRange ? `YOUR DAILY PET ESSENTIALS • ${flyer.dateRange}` : "YOUR DAILY PET ESSENTIALS"}
                   </div>
                 </div>
               </div>
@@ -1136,7 +1146,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
               </div>
 
               <div
-                className={`relative z-10 flex flex-col items-center justify-end bg-[#06090F] px-4 pb-1.5 text-center ${
+                className={`relative z-10 flex flex-col items-center justify-end bg-[#06090F] px-4 pb-2.5 text-center ${
                   isLandscape ? "pt-3.5" : "pt-4"
                 }`}
                 style={{
@@ -1145,7 +1155,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
               >
                 <div
                   className={`font-black uppercase italic leading-[0.9] tracking-tight text-white ${
-                    isLandscape ? "text-[28px]" : "text-[38px]"
+                    isLandscape ? "text-[26px]" : "text-[34px]"
                   }`}
                 >
                   {eventTitle}
@@ -1158,9 +1168,12 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                     {flyer.dateRange ? `SALES EVENT • ${flyer.dateRange}` : "SALES EVENT"}
                   </span>
                 </div>
-                <div className="mt-1 text-[8.5px] font-semibold text-slate-300">
+                <div className="mt-1.5 text-[9px] font-semibold text-slate-200">
                   Agincourt Mall (3850 Sheppard E) &amp; Eglinton (1921 Eglinton E) •{" "}
-                  <span className="whitespace-nowrap">{STORE_INFO.phone}</span> • {STORE_INFO.website}
+                  <span className="whitespace-nowrap font-extrabold" style={{ color: theme.footerAccent }}>
+                    {STORE_INFO.phone}
+                  </span>{" "}
+                  • {STORE_INFO.website}
                   {pages.length > 1 ? ` • Page ${pIdx + 1}/${pages.length}` : ""}
                 </div>
               </div>
