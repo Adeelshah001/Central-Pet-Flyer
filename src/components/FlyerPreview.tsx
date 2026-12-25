@@ -291,6 +291,13 @@ function DynamicCircularGrid({
       const midStack = rest.slice(cursor + 3, cursor + 5);
       bentoRows.push({ hero, leftStack, midStack });
       cursor += 5;
+    } else if (remaining === 4) {
+      // Balanced 2x2 grid so 6-item pages never leave a stretched single orphan card
+      bentoRows.push({
+        leftStack: rest.slice(cursor, cursor + 2),
+        midStack: rest.slice(cursor + 2, cursor + 4),
+      });
+      cursor += 4;
     } else if (remaining >= 3) {
       // 1 tall hero + 2 stacked mini-cells beside it
       const hero = rest[cursor];
@@ -354,6 +361,15 @@ function DynamicCircularGrid({
               <div>
                 <CircularHeroCard item={row.hero} tall />
               </div>
+            </div>
+          );
+        }
+        if (row.midStack.length > 0) {
+          return (
+            <div key={rIdx} className="grid grid-cols-2 gap-2">
+              {[...row.leftStack, ...row.midStack].map((item) => (
+                <CircularMiniCard key={item.id} item={item} />
+              ))}
             </div>
           );
         }

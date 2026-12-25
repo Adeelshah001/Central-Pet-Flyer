@@ -332,8 +332,27 @@ export function formatFlyerCardText(
       if (/\bfoam\b/i.test(title) && /^aerosol\s+foam\b/i.test(subtitle)) {
         subtitle = subtitle.replace(/^aerosol\s+foam\b/i, "Aerosol").trim();
       }
+
+      // Drop comma-separated tokens that already appear as a word in the title
+      // (e.g. "25W, Standard Base, 1 Bulb" when title has "25W"; "Large, 3-Pack" when title has "Large")
+      const parts = subtitle.split(",").map((p) => p.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        const filtered = parts.filter((part) => {
+          const escaped = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return !new RegExp(`\\b${escaped}\\b`, "i").test(title);
+        });
+        if (filtered.length > 0) {
+          subtitle = filtered.join(", ");
+        }
+      }
     }
   } else {
+    // Strip redundant mid-title unit conversions like "30g (1oz) tin" -> "30g tin"
+    title = title
+      .replace(/(\b\d+(?:\.\d+)?\s*(?:g|kg|ml|l|oz|lb|lbs|cm|mm|in)\b)\s*\(([^)]*\d[^)]*)\)/gi, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+
     // No subtitle available: move trailing size/dimension/tag parenthetical onto subtitle line
     const trailingParen = title.match(/^(.+?)\s*\(([^)]+)\)$/);
     if (trailingParen) {

@@ -190,7 +190,7 @@ function CircularProductCard({
             {title}
           </h3>
           {spec && (
-            <div className="mt-[1px] text-[8px] font-medium leading-[1.12] text-[#475569] break-words">
+            <div className="mt-[1.5px] text-[8.5px] font-semibold leading-[1.14] text-[#334155] break-words">
               {spec}
             </div>
           )}
@@ -333,14 +333,14 @@ function CircularProductCard({
           </h3>
           {spec && (
             <div
-              className={`mt-[1px] font-medium leading-[1.1] text-[#475569] break-words ${
+              className={`mt-[1.5px] font-semibold leading-[1.12] text-[#334155] break-words ${
                 wide || isSquare
-                  ? "text-[9.5px]"
+                  ? "text-[9.8px]"
                   : spacious
-                    ? "text-[8.8px]"
+                    ? "text-[9px]"
                     : isCompact
-                      ? "text-[7.8px]"
-                      : "text-[8.2px]"
+                      ? "text-[8px]"
+                      : "text-[8.5px]"
               }`}
             >
               {spec}
@@ -738,7 +738,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              <div className="relative z-10 flex items-center justify-between px-4 pt-3 pb-3">
+              <div className="relative z-10 flex items-center justify-between px-5 pt-3 pb-3">
                 <div className="flex items-center gap-2">
                   <img
                     src={logo.src}
@@ -755,9 +755,9 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                     </div>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="pr-1 text-right">
                   <div
-                    className="text-xl font-black uppercase italic leading-none tracking-tight text-white"
+                    className="pr-1 text-xl font-black uppercase italic leading-none tracking-tight text-white"
                     style={{ textShadow: "0 2px 6px rgba(0,0,0,0.65)" }}
                   >
                     {eventTitle}
