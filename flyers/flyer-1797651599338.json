@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "Christmas & Holiday Sale",
-  "updatedAt": "2026-12-28T23:15:32.983Z",
+  "updatedAt": "2026-12-28T23:16:26.566Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "christmas",
@@ -11,21 +11,10 @@
   "subtitle": "Holiday Gifts & Essentials for Every Pet!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "blowout-circular",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
-    {
-      "id": "shopify-8963526721830",
-      "source": "shopify",
-      "title": "-Aqueon BettaBow LED SmartClean Aquarium 2.5GAL",
-      "brand": "Aqueon",
-      "category": "Aquatic",
-      "regularPrice": 79.99,
-      "salePrice": 71.99,
-      "sizeOrSpec": "White",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/73938_2.jpg?v=1706472651"
-    },
     {
       "id": "shopify-8899552936230",
       "source": "shopify",
