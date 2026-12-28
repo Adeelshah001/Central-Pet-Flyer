@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "Christmas & Holiday Sale",
-  "updatedAt": "2026-12-28T23:18:47.556Z",
+  "updatedAt": "2026-12-28T23:18:55.887Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "christmas",
@@ -11,7 +11,7 @@
   "subtitle": "Holiday Gifts & Essentials for Every Pet!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "blowout-circular",
+  "layoutId": "mega-grid",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
