@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797631886584",
   "name": "New Year's Sale — Dec 28, 2026 • 6:38 p.m.",
-  "updatedAt": "2026-12-29T23:36:46.220Z",
+  "updatedAt": "2026-12-29T23:37:03.017Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -38,8 +38,8 @@
       "title": "Premium Bird Cage (Cage Only)",
       "brand": "Central Pet",
       "category": "Bird",
-      "regularPrice": 159.98,
-      "salePrice": 143.98,
+      "regularPrice": 449.99,
+      "salePrice": 249.99,
       "sizeOrSpec": "Cage Only (Matching Stand Sold Separately)",
       "highlights": [
         "Generous interior space for birds to move, stretch, and play",
