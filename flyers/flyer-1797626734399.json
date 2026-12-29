@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797626734399",
   "name": "New Year's Sale — Jan 01 2027- Jan 31 2027",
-  "updatedAt": "2026-12-29T19:46:01.121Z",
+  "updatedAt": "2026-12-29T19:47:11.986Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -10,7 +10,7 @@
   "subtitle": "We love our pets",
   "dateRange": "Jan 01 2027- Jan 31 2027",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "blowout-circular",
+  "layoutId": "dynamic-circular",
   "orientation": "landscape",
   "logoVariant": "parrot",
   "items": [
@@ -24,17 +24,6 @@
       "salePrice": 149.99,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/7C61F0CF-8838-401F-9B42-904EAA7EEE65.png?v=1710528839"
-    },
-    {
-      "id": "shopify-8781238370598",
-      "source": "shopify",
-      "title": "HARI Gourmet Seed Mix for Finches",
-      "brand": "HARI",
-      "category": "Bird",
-      "regularPrice": 14.99,
-      "salePrice": 14.99,
-      "sizeOrSpec": "2.2 lbs",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/1_6c951fc1-545b-4f38-916c-14de7f8e3b47.jpg?v=1697566204"
     },
     {
       "id": "shopify-10393115328806",
