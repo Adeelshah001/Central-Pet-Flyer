@@ -1,13 +1,13 @@
 {
   "id": "flyer-1797626734399",
-  "name": "Anniversary Sale — 2026-2027",
-  "updatedAt": "2026-12-29T19:42:18.525Z",
+  "name": "Labour Day Sale — 2026-2027",
+  "updatedAt": "2026-12-29T19:42:22.576Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
-  "presetId": "anniversary",
+  "presetId": "labour-day",
   "customTitle": "Super Central Pet Shah Sale Bhai Sahaabbbb!!!!!!!!!!!!!!!!!!!!!!!!!11",
   "wordArtStyleId": "classic-blue",
-  "subtitle": "Celebrating Years of Serving Toronto & Scarborough Pet Lovers!",
+  "subtitle": "End-of-Summer Savings While Supplies Last!",
   "dateRange": "2026-2027",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
   "layoutId": "promo-cover",
@@ -225,5 +225,5 @@
     }
   ],
   "createdAt": "2026-12-18T20:48:46.702Z",
-  "presetTitle": "Anniversary Sale"
+  "presetTitle": "Labour Day Sale"
 }
