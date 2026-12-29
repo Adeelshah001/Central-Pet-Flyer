@@ -1,7 +1,7 @@
 {
   "id": "flyer-1798501382677",
   "name": "New Year's Sale — JAN1 TO JAN 31, 2027",
-  "updatedAt": "2026-12-29T23:27:04.326Z",
+  "updatedAt": "2026-12-29T23:27:12.246Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -88,7 +88,7 @@
       "brand": "Zilla",
       "category": "Reptile",
       "regularPrice": 299.99,
-      "salePrice": 239.99,
+      "salePrice": 149.99,
       "sizeOrSpec": "30\" L x 12\" W x 12\" H (20 Long Terrarium)",
       "highlights": [
         "20\" long glass terrarium with sliding lockable cover screen",
