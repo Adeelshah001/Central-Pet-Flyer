@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797631886584",
   "name": "New Year's Sale — Dec 28, 2026 • 6:38 p.m.",
-  "updatedAt": "2026-12-29T23:37:44.348Z",
+  "updatedAt": "2026-12-29T23:37:55.363Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -124,7 +124,7 @@
       "brand": "Your Parrot",
       "category": "Bird",
       "regularPrice": 35.99,
-      "salePrice": 28.79,
+      "salePrice": 25.99,
       "sizeOrSpec": "900 g (0.9 kg)",
       "highlights": [
         "Vet-recommended complete nutrition for healthy digestion and shiny feathers",
