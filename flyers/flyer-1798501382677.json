@@ -1,7 +1,7 @@
 {
   "id": "flyer-1798501382677",
   "name": "New Year's Sale — JAN1 TO JAN 31, 2027",
-  "updatedAt": "2026-12-29T23:27:36.612Z",
+  "updatedAt": "2026-12-29T23:27:45.163Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -138,7 +138,7 @@
       "brand": "Zoo Med",
       "category": "Reptile",
       "regularPrice": 39.99,
-      "salePrice": 39.99,
+      "salePrice": 9.99,
       "sizeOrSpec": "26W, 5.0 UVB (Tropical)",
       "highlights": [
         "5.0 UVB output designed for tropical reptiles",
