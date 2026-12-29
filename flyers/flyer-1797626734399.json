@@ -1,13 +1,13 @@
 {
   "id": "flyer-1797626734399",
-  "name": "Mega Store Sale — 2026-2027",
-  "updatedAt": "2026-12-29T19:27:29.679Z",
+  "name": "Anniversary Sale — 2026-2027",
+  "updatedAt": "2026-12-29T19:27:34.585Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
-  "presetId": "mega-sale",
+  "presetId": "anniversary",
   "customTitle": "Super Central Pet Shah Sale Bhai Sahaabbbb!!!!!!!!!!!!!!!!!!!!!!!!!11",
   "wordArtStyleId": "classic-blue",
-  "subtitle": "Unbeatable In-Store & Pickup Savings!",
+  "subtitle": "Celebrating Years of Serving Toronto & Scarborough Pet Lovers!",
   "dateRange": "2026-2027",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
   "layoutId": "mega-grid",
@@ -235,5 +235,6 @@
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/F6212A65-3ED8-47FD-9CC5-9A7B7DCE3B7E.jpg?v=1783873875"
     }
   ],
-  "createdAt": "2026-12-18T20:48:46.702Z"
+  "createdAt": "2026-12-18T20:48:46.702Z",
+  "presetTitle": "Anniversary Sale"
 }
