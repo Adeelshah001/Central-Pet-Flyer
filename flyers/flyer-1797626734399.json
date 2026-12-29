@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797626734399",
   "name": "New Year's Sale — Jan 01 2027- Jan 31 2027",
-  "updatedAt": "2026-12-29T21:00:48.373Z",
+  "updatedAt": "2026-12-29T21:01:01.037Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -120,7 +120,7 @@
       "brand": "Central Pet Inc.",
       "category": "Live Birds",
       "regularPrice": 1999.99,
-      "salePrice": 1199.99,
+      "salePrice": 1099.99,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/IMG_7826.jpg?v=1794846961"
     },
