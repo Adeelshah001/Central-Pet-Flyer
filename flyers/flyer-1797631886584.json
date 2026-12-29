@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797631886584",
-  "name": "New Year's Sale",
-  "updatedAt": "2026-12-28T23:38:05.028Z",
+  "name": "New Year's Sale — Dec 28, 2026 • 6:38 p.m.",
+  "updatedAt": "2026-12-29T23:34:52.393Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,27 +11,10 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "dynamic-circular",
+  "layoutId": "promo-cover",
   "orientation": "landscape",
   "logoVariant": "parrot",
   "items": [
-    {
-      "id": "drive-zilla-deluxe-desert-gecko-kit",
-      "source": "drive",
-      "title": "Zilla Deluxe Desert Gecko Kit",
-      "brand": "Zilla",
-      "category": "Reptile",
-      "regularPrice": 299.99,
-      "salePrice": 269.99,
-      "sizeOrSpec": "30\" L x 12\" W x 12\" H (20 Long Terrarium)",
-      "highlights": [
-        "20\" long glass terrarium with sliding lockable cover screen",
-        "Includes two 8.5\" reflector dome fixtures with day and night heat bulbs",
-        "Comes with temperature/humidity gauge, carpet, dishes, cave, and calcium sand",
-        "Complete desert habitat starter kit ideal for leopard geckos"
-      ],
-      "imageUrl": "/assets/products/drive-zilla-deluxe-desert-gecko-kit.png"
-    },
     {
       "id": "drive-central-pet-medium-dome-parrot-cage",
       "source": "drive",
@@ -186,40 +169,6 @@
       "imageUrl": "/assets/products/drive-your-parrot-vital-pellet-3kg.png"
     },
     {
-      "id": "drive-zoo-med-reptivite-with-d3-2oz",
-      "source": "drive",
-      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (2 oz)",
-      "brand": "Zoo Med",
-      "category": "Reptile",
-      "regularPrice": 13.98,
-      "salePrice": 12.58,
-      "sizeOrSpec": "2 oz (56 g)",
-      "highlights": [
-        "Complete vitamin and mineral support with Vitamin D3",
-        "Ultrafine super-stick formula coats food easily",
-        "Supports calcium metabolism, strong bones, and immune health",
-        "Ideal for all reptiles and amphibians"
-      ],
-      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-2oz.png"
-    },
-    {
-      "id": "drive-zoo-med-reptivite-with-d3-8oz",
-      "source": "drive",
-      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (8 oz)",
-      "brand": "Zoo Med",
-      "category": "Reptile",
-      "regularPrice": 29.98,
-      "salePrice": 26.98,
-      "sizeOrSpec": "8 oz (226 g)",
-      "highlights": [
-        "Complete vitamin and mineral support with Vitamin D3",
-        "Ultrafine super-stick formula coats food easily",
-        "Supports calcium metabolism, strong bones, and immune health",
-        "Value 8 oz size for all reptiles and amphibians"
-      ],
-      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-8oz.png"
-    },
-    {
       "id": "shopify-8781129285926",
       "source": "shopify",
       "title": "HARI Gourmet Seed Mix for Canary",
@@ -347,5 +296,6 @@
       "sizeOrSpec": "3lbs",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/44657-3.jpg?v=1751169034"
     }
-  ]
+  ],
+  "createdAt": "2026-12-28T23:38:05.028Z"
 }
