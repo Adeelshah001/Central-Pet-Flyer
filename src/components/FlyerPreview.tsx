@@ -222,7 +222,7 @@ function CircularHeroCard({
 
 function CircularMiniCard({ item }: { item: FlyerItem }) {
   const { reg, sale, hasDiscount } = calcItemPricing(item.regularPrice, item.salePrice);
-  const { title } = formatFlyerCardText(item.title, item.sizeOrSpec, 42);
+  const { title, subtitle } = formatFlyerCardText(item.title, item.sizeOrSpec, 42);
   const titleSizeClass =
     title.length > 40
       ? "text-[10.5px] leading-[1.15]"
@@ -242,6 +242,11 @@ function CircularMiniCard({ item }: { item: FlyerItem }) {
           <h4 className={`${titleSizeClass} font-extrabold text-[#111827] break-words`}>
             {title}
           </h4>
+          {subtitle && (
+            <div className="text-[9.5px] font-semibold text-slate-600 leading-snug break-words mt-0.5">
+              {subtitle}
+            </div>
+          )}
           <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
             <span className="text-xl font-black text-[#C62828] leading-none">
               {formatCad(sale > 0 ? sale : reg)}
@@ -821,9 +826,21 @@ export default function FlyerPreview({ flyer }: FlyerPreviewProps) {
                             <div className="text-[10px] font-bold uppercase text-slate-500 truncate">
                               {item.brand}
                             </div>
-                            <h4 className="text-[11px] font-extrabold text-[#111827] leading-[1.16] break-words">
-                              {formatFlyerCardText(item.title, item.sizeOrSpec, 44).title}
-                            </h4>
+                            {(() => {
+                              const { title, subtitle } = formatFlyerCardText(item.title, item.sizeOrSpec, 44);
+                              return (
+                                <>
+                                  <h4 className="text-[11px] font-extrabold text-[#111827] leading-[1.16] break-words">
+                                    {title}
+                                  </h4>
+                                  {subtitle && (
+                                    <div className="text-[9.5px] font-semibold text-slate-600 leading-snug break-words mt-0.5">
+                                      {subtitle}
+                                    </div>
+                                  )}
+                                </>
+                              );
+                            })()}
                             <PriceBlock item={item} compact />
                           </div>
                         ))}

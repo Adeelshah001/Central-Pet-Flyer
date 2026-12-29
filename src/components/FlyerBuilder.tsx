@@ -227,6 +227,7 @@ export default function FlyerBuilder({
   const [view, setView] = useState<"home" | "editor">("home");
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [step2Tab, setStep2Tab] = useState<"browse" | "pricing">("browse");
+  const [showAdvancedPricing, setShowAdvancedPricing] = useState(false);
   const [showPreviewHeaderEditor, setShowPreviewHeaderEditor] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [flyer, setFlyer] = useState<FlyerDocument>(() => createBlankFlyer(username));
@@ -465,6 +466,9 @@ export default function FlyerBuilder({
   }
 
   async function deleteSavedFlyer(id: string) {
+    const target = savedFlyers.find((f) => f.id === id);
+    const label = target?.name || "this flyer";
+    if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return;
     const nextList = savedFlyers.filter((f) => f.id !== id);
     setSavedFlyers(nextList);
     try {
@@ -600,11 +604,32 @@ export default function FlyerBuilder({
 
   function removeAllItems() {
     if (flyer.items.length === 0) return;
+    if (
+      !window.confirm(
+        `Remove all ${flyer.items.length} products from this flyer? You can press Undo if needed.`
+      )
+    ) {
+      return;
+    }
     updateFlyer((prev) => ({
       ...prev,
       items: [],
       layoutId: recommendLayoutWithReason([]).layoutId,
     }));
+  }
+
+  function handleGoHome() {
+    const hasUnsaved =
+      !autoSave &&
+      flyer.items.length > 0 &&
+      flyerContentSignature(flyer) !== lastSavedSigRef.current;
+    if (
+      hasUnsaved &&
+      !window.confirm("Auto-Save is off and you have unsaved changes. Leave this flyer anyway?")
+    ) {
+      return;
+    }
+    setView("home");
   }
 
   function resetItemDiscount(id: string) {
@@ -856,7 +881,7 @@ export default function FlyerBuilder({
               <>
                 <button
                   type="button"
-                  onClick={() => setView("home")}
+                  onClick={handleGoHome}
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm border cursor-pointer ${
                     dark
                       ? "bg-slate-800 border-slate-700 hover:bg-slate-700"
@@ -912,11 +937,11 @@ export default function FlyerBuilder({
               onClick={onToggleLang}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-sm border cursor-pointer ${
                 dark
-                  ? "bg-slate-800 border-slate-700 hover:bg-slate-700"
-                  : "bg-white border-slate-300 hover:bg-slate-50"
+                  ? "bg-slate-800 border-sky-700/60 text-sky-200 hover:bg-slate-700"
+                  : "bg-sky-50 border-sky-300 text-[#0D47A1] hover:bg-sky-100"
               }`}
             >
-              <Languages className="w-4 h-4 text-[#1565C0]" />
+              <Languages className="w-4 h-4 text-[#1565C0] dark:text-sky-300" />
               {lang === "en" ? "اردو" : "English"}
             </button>
 
@@ -991,7 +1016,14 @@ export default function FlyerBuilder({
                     }`}
                   >
                     <div>
-                      <div className="font-extrabold text-lg">{doc.name}</div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-lg">{doc.name}</span>
+                        {doc.dateRange?.trim() && (
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-[#0D47A1] dark:bg-sky-950/70 dark:text-sky-300">
+                            {doc.dateRange.trim()}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-sm text-slate-500">
                         {doc.items.length} {copy.itemsUnit} • {doc.orientation} •{" "}
                         {formatFlyerTimestamp(doc.createdAt || doc.updatedAt)} ({doc.updatedBy})
@@ -1267,7 +1299,7 @@ export default function FlyerBuilder({
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder={copy.searchPlaceholder}
+                    placeholder={copy.searchPlaceholder.replace("466", String(catalog.length))}
                     className={`w-full pl-11 pr-4 py-3 rounded-xl border text-base ${inputBg}`}
                   />
                 </div>
@@ -1329,7 +1361,7 @@ export default function FlyerBuilder({
                           {prod.brand} • {prod.category}
                         </div>
                         <div className="font-extrabold text-sm leading-snug line-clamp-2">
-                          {prod.title}
+                          {prod.title.replace(/^[\s\-–—]+/, "")}
                         </div>
                         {prod.sizeOrSpec && (
                           <div className="text-xs font-semibold text-slate-500 truncate">
@@ -1387,46 +1419,29 @@ export default function FlyerBuilder({
 
               {/* Blanket Discount Bar */}
               <div
-                className={`p-4 rounded-xl border-2 border-[#1565C0]/40 space-y-4 ${
+                className={`p-4 rounded-xl border-2 border-[#1565C0]/40 space-y-3 ${
                   dark ? "bg-slate-800/60" : "bg-sky-50/70"
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 font-extrabold text-lg text-[#0D47A1] dark:text-sky-300">
                     <Percent className="w-5 h-5" />
                     {copy.blanketTitle}
                   </div>
-
-                  {/* Senior-friendly Column Slider */}
-                  <div className="flex items-center gap-3 min-w-[220px]">
-                    <label
-                      htmlFor="col-slider"
-                      className="text-sm font-extrabold whitespace-nowrap"
-                    >
-                      {copy.columnsSliderLabel}:{" "}
-                      <span className="text-[#1565C0] dark:text-sky-400 text-base">
-                        {pricingCols}
-                      </span>
-                    </label>
-                    <div className="flex-1 flex flex-col">
-                      <input
-                        id="col-slider"
-                        type="range"
-                        min={2}
-                        max={5}
-                        step={1}
-                        value={pricingCols}
-                        onChange={(e) => setPricingCols(Number(e.target.value))}
-                        className="w-full accent-[#1565C0] cursor-pointer h-2.5"
-                      />
-                      <div className="flex justify-between text-[11px] font-bold text-slate-500 px-0.5">
-                        <span>2</span>
-                        <span>3</span>
-                        <span>4</span>
-                        <span>5</span>
-                      </div>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedPricing((v) => !v)}
+                    className="flex items-center gap-1.5 text-xs font-extrabold text-[#1565C0] dark:text-sky-300 hover:underline cursor-pointer"
+                  >
+                    <span>
+                      {showAdvancedPricing ? copy.hideAdvancedRowCol : copy.advancedRowCol}
+                    </span>
+                    {showAdvancedPricing ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -1472,49 +1487,85 @@ export default function FlyerBuilder({
                   >
                     {copy.applyWholeGrid}
                   </button>
-
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={targetRow}
-                      onChange={(e) => setTargetRow(Number(e.target.value))}
-                      className={`px-3 py-2.5 rounded-xl border text-sm font-bold ${inputBg}`}
-                    >
-                      {Array.from({ length: totalRows }, (_, i) => (
-                        <option key={i} value={i + 1}>
-                          {copy.rowLabel} {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => handleBlanketApply({ type: "row", index: targetRow - 1 })}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#1565C0] text-white font-bold text-sm cursor-pointer"
-                    >
-                      {copy.applyRow}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={targetCol}
-                      onChange={(e) => setTargetCol(Number(e.target.value))}
-                      className={`px-3 py-2.5 rounded-xl border text-sm font-bold ${inputBg}`}
-                    >
-                      {Array.from({ length: pricingCols }, (_, i) => (
-                        <option key={i} value={i + 1}>
-                          {copy.colLabel} {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => handleBlanketApply({ type: "col", index: targetCol - 1 })}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#2E7D32] text-white font-bold text-sm cursor-pointer"
-                    >
-                      {copy.applyCol}
-                    </button>
-                  </div>
                 </div>
+
+                {showAdvancedPricing && (
+                  <div className="pt-3 border-t border-[#1565C0]/20 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={targetRow}
+                          onChange={(e) => setTargetRow(Number(e.target.value))}
+                          className={`px-3 py-2 rounded-xl border text-sm font-bold ${inputBg}`}
+                        >
+                          {Array.from({ length: totalRows }, (_, i) => (
+                            <option key={i} value={i + 1}>
+                              {copy.rowLabel} {i + 1}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleBlanketApply({ type: "row", index: targetRow - 1 })}
+                          className="px-3.5 py-2 rounded-xl bg-[#1565C0] text-white font-bold text-sm cursor-pointer"
+                        >
+                          {copy.applyRow}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={targetCol}
+                          onChange={(e) => setTargetCol(Number(e.target.value))}
+                          className={`px-3 py-2 rounded-xl border text-sm font-bold ${inputBg}`}
+                        >
+                          {Array.from({ length: pricingCols }, (_, i) => (
+                            <option key={i} value={i + 1}>
+                              {copy.colLabel} {i + 1}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleBlanketApply({ type: "col", index: targetCol - 1 })}
+                          className="px-3.5 py-2 rounded-xl bg-[#2E7D32] text-white font-bold text-sm cursor-pointer"
+                        >
+                          {copy.applyCol}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 min-w-[200px]">
+                      <label
+                        htmlFor="col-slider"
+                        className="text-xs font-extrabold whitespace-nowrap"
+                      >
+                        {copy.columnsSliderLabel}:{" "}
+                        <span className="text-[#1565C0] dark:text-sky-400 text-sm">
+                          {pricingCols}
+                        </span>
+                      </label>
+                      <div className="flex-1 flex flex-col">
+                        <input
+                          id="col-slider"
+                          type="range"
+                          min={2}
+                          max={5}
+                          step={1}
+                          value={pricingCols}
+                          onChange={(e) => setPricingCols(Number(e.target.value))}
+                          className="w-full accent-[#1565C0] cursor-pointer h-2"
+                        />
+                        <div className="flex justify-between text-[11px] font-bold text-slate-500 px-0.5">
+                          <span>2</span>
+                          <span>3</span>
+                          <span>4</span>
+                          <span>5</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Search selected items on Pricing page */}
@@ -1578,7 +1629,7 @@ export default function FlyerBuilder({
                         >
                           <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-500">
                             <span>
-                              R{rowNum} • C{colNum}
+                              {showAdvancedPricing ? `R${rowNum} • C${colNum}` : `#${idx + 1}`}
                             </span>
                             {pricing.hasDiscount && (
                               <button
@@ -1851,27 +1902,88 @@ export default function FlyerBuilder({
 
                 {/* Pre-Export Business Owner Sanity Check */}
                 {(() => {
-                  const badPriceCount = flyer.items.filter(
+                  const badPriceItems = flyer.items.filter(
                     (it) => it.regularPrice > 0 && it.salePrice > it.regularPrice
-                  ).length;
-                  const missingPhotoCount = flyer.items.filter((it) => !it.imageUrl).length;
+                  );
+                  const missingPhotoItems = flyer.items.filter((it) => !it.imageUrl);
                   const missingDate = !flyer.dateRange.trim();
-                  if (badPriceCount === 0 && missingPhotoCount === 0 && !missingDate) return null;
+                  if (
+                    badPriceItems.length === 0 &&
+                    missingPhotoItems.length === 0 &&
+                    !missingDate
+                  ) {
+                    return null;
+                  }
+                  const jumpToPricing = (filterText = "") => {
+                    setPricingSearch(filterText);
+                    setStep2Tab("pricing");
+                    setStep(2);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  };
                   return (
-                    <div className="rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-bold text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-x-4 gap-y-1">
-                      <span>Pre-Print Check:</span>
-                      {badPriceCount > 0 && (
-                        <span className="text-red-700 dark:text-red-300">
-                          • {badPriceCount} item{badPriceCount > 1 ? "s have" : " has"} Sale Price higher than Regular Price
-                        </span>
+                    <div className="rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-3 text-xs font-bold text-amber-900 dark:text-amber-200 space-y-1.5">
+                      <div className="font-extrabold">Pre-Print Check:</div>
+                      {badPriceItems.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 text-red-700 dark:text-red-300">
+                          <span>
+                            • Sale price is higher than regular price on:{" "}
+                            {badPriceItems
+                              .slice(0, 3)
+                              .map((it) => it.title)
+                              .join(", ")}
+                            {badPriceItems.length > 3
+                              ? ` (+${badPriceItems.length - 3} more)`
+                              : ""}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              jumpToPricing(
+                                badPriceItems.length === 1 ? badPriceItems[0].title : ""
+                              )
+                            }
+                            className="underline font-extrabold hover:opacity-80 cursor-pointer"
+                          >
+                            Fix in Prices →
+                          </button>
+                        </div>
                       )}
-                      {missingPhotoCount > 0 && (
-                        <span>
-                          • {missingPhotoCount} item{missingPhotoCount > 1 ? "s use" : " uses"} a category icon (no photo)
-                        </span>
+                      {missingPhotoItems.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>
+                            • Using category icon (no photo):{" "}
+                            {missingPhotoItems
+                              .slice(0, 3)
+                              .map((it) => it.title)
+                              .join(", ")}
+                            {missingPhotoItems.length > 3
+                              ? ` (+${missingPhotoItems.length - 3} more)`
+                              : ""}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              jumpToPricing(
+                                missingPhotoItems.length === 1 ? missingPhotoItems[0].title : ""
+                              )
+                            }
+                            className="underline font-extrabold text-[#1565C0] dark:text-sky-300 hover:opacity-80 cursor-pointer"
+                          >
+                            Review items →
+                          </button>
+                        </div>
                       )}
                       {missingDate && (
-                        <span>• Event date range is blank (optional)</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>• Sale dates are blank (optional)</span>
+                          <button
+                            type="button"
+                            onClick={() => setShowPreviewHeaderEditor(true)}
+                            className="underline font-extrabold text-[#1565C0] dark:text-sky-300 hover:opacity-80 cursor-pointer"
+                          >
+                            Add Sale Dates →
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
@@ -2053,7 +2165,7 @@ export default function FlyerBuilder({
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label={copy.backToTop}
           title={copy.backToTop}
-          className="no-print fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white shadow-lg border-2 border-white/30 flex items-center justify-center transition cursor-pointer"
+          className="no-print fixed bottom-20 right-5 z-40 w-12 h-12 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white shadow-lg border-2 border-white/30 flex items-center justify-center transition cursor-pointer"
         >
           <ArrowUp className="w-6 h-6" />
         </button>

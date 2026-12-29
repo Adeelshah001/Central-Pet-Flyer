@@ -1,10 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Check, Sparkles } from "lucide-react";
-import { CIRCULAR_THEME_OPTIONS } from "@/lib/circular-theme";
+import { CIRCULAR_THEME_OPTIONS, getCircularTheme } from "@/lib/circular-theme";
 import { EVENT_PRESETS, WORD_ART_STYLES } from "@/lib/events-and-assets";
 import { t } from "@/lib/i18n";
 import type { CircularThemeId, FlyerDocument, UiLang } from "@/lib/types";
+
+const PRESET_GROUPS = [
+  "Canadian Holidays",
+  "Islamic Holidays",
+  "Store Events",
+] as const;
 
 interface EventHeaderEditorProps {
   flyer: FlyerDocument;
@@ -22,13 +29,64 @@ export default function EventHeaderEditor({
   onUpdateFlyer,
 }: EventHeaderEditorProps) {
   const copy = t(lang);
+  const currentPreset = EVENT_PRESETS.find((p) => p.id === flyer.presetId) || EVENT_PRESETS[0];
+  const [activeGroup, setActiveGroup] = useState<(typeof PRESET_GROUPS)[number]>(
+    currentPreset.group
+  );
+
   const inputBg = dark
     ? "bg-slate-800 border-slate-700 text-white"
     : "bg-slate-50 border-slate-300 text-slate-900";
   const activeHeaderTheme: CircularThemeId = flyer.headerThemeId || "auto";
+  const previewTheme = getCircularTheme(
+    flyer.presetId,
+    flyer.eventMode,
+    flyer.wordArtStyleId,
+    flyer.headerThemeId
+  );
+  const previewHeadline =
+    flyer.eventMode === "custom"
+      ? flyer.customTitle.trim() || "CENTRAL PET MEGA SALE"
+      : flyer.presetTitle?.trim() || currentPreset.label;
 
   return (
-    <div className={compact ? "space-y-4" : "space-y-6"}>
+    <div className={compact ? "space-y-4" : "space-y-5"}>
+      {/* Live Mini Header Preview on Step 1 so owners immediately see colors & text */}
+      {!compact && (
+        <div
+          className="rounded-2xl p-4 text-center text-white shadow-md border border-white/15"
+          style={{ background: previewTheme.pageBg }}
+        >
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-200">
+            CENTRAL PET INC. — LIVE HEADER PREVIEW
+          </div>
+          <div
+            className="mt-1 text-2xl sm:text-3xl font-black uppercase italic tracking-tight"
+            style={{ color: previewTheme.accentGold }}
+          >
+            {previewHeadline}
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+            {flyer.subtitle?.trim() && (
+              <span
+                className="px-3 py-0.5 rounded-full uppercase"
+                style={{
+                  background: previewTheme.ribbonBg,
+                  color: previewTheme.ribbonText,
+                }}
+              >
+                {flyer.subtitle.trim()}
+              </span>
+            )}
+            {flyer.dateRange?.trim() && (
+              <span className="px-3 py-0.5 rounded-full bg-black/40 border border-white/25 text-white">
+                {flyer.dateRange.trim()}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Event Mode Toggle */}
       <div className="flex flex-wrap gap-2.5">
         <button
@@ -56,7 +114,7 @@ export default function EventHeaderEditor({
         </button>
       </div>
 
-      {/* Event Preset Picker or Custom Word Art */}
+      {/* Event Preset Picker (Tabbed in Step 1 to cut scrolling in half) or Custom Word Art */}
       {flyer.eventMode === "preset" ? (
         compact ? (
           <div>
@@ -75,71 +133,81 @@ export default function EventHeaderEditor({
               }}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-base font-bold ${inputBg}`}
             >
-              {(["Canadian Holidays", "Islamic Holidays", "Store Events"] as const).map(
-                (group) => (
-                  <optgroup key={group} label={group}>
-                    {EVENT_PRESETS.filter((p) => p.group === group).map((preset) => (
-                      <option key={preset.id} value={preset.id}>
-                        {preset.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                )
-              )}
+              {PRESET_GROUPS.map((group) => (
+                <optgroup key={group} label={group}>
+                  {EVENT_PRESETS.filter((p) => p.group === group).map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </div>
         ) : (
-          <div className="space-y-6">
-            {(["Canadian Holidays", "Islamic Holidays", "Store Events"] as const).map(
-              (group) => (
-                <div key={group}>
-                  <h3 className="text-lg font-extrabold mb-3 text-[#1565C0] dark:text-sky-400">
-                    {group}
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {EVENT_PRESETS.filter((p) => p.group === group).map((preset) => {
-                      const active = flyer.presetId === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() =>
-                            onUpdateFlyer((p) => ({
-                              ...p,
-                              presetId: preset.id,
-                              presetTitle: preset.label,
-                              subtitle: preset.defaultSubtitle,
-                            }))
-                          }
-                          className={`rounded-xl border-2 overflow-hidden text-left transition cursor-pointer ${
-                            active
-                              ? "border-[#1565C0] ring-4 ring-[#1565C0]/25"
-                              : "border-slate-200 dark:border-slate-700 hover:border-[#1565C0]"
-                          }`}
-                        >
-                          <div className="relative h-24 bg-slate-900 overflow-hidden">
-                            <img
-                              src={preset.bannerSvg}
-                              alt={preset.label}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-black/35 flex items-center justify-center px-3 text-center">
-                              <span className="text-white font-black text-lg uppercase tracking-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)] leading-tight">
-                                {preset.label}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="p-2.5 flex items-center justify-between">
-                            <span className="font-bold text-sm">{preset.label}</span>
-                            {active && <Check className="w-5 h-5 text-[#1565C0]" />}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )
-            )}
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {PRESET_GROUPS.map((group) => {
+                const count = EVENT_PRESETS.filter((p) => p.group === group).length;
+                const isSelectedGroup = activeGroup === group;
+                return (
+                  <button
+                    key={group}
+                    type="button"
+                    onClick={() => setActiveGroup(group)}
+                    className={`px-4 py-2 rounded-xl font-extrabold text-sm border-2 cursor-pointer transition ${
+                      isSelectedGroup
+                        ? "border-[#1565C0] bg-sky-50 text-[#0D47A1] dark:bg-blue-950/70 dark:text-sky-300"
+                        : "border-slate-200 dark:border-slate-700 hover:border-[#1565C0]"
+                    }`}
+                  >
+                    {group} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {EVENT_PRESETS.filter((p) => p.group === activeGroup).map((preset) => {
+                const active = flyer.presetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdateFlyer((p) => ({
+                        ...p,
+                        presetId: preset.id,
+                        presetTitle: preset.label,
+                        subtitle: preset.defaultSubtitle,
+                      }))
+                    }
+                    className={`rounded-xl border-2 overflow-hidden text-left transition cursor-pointer ${
+                      active
+                        ? "border-[#1565C0] ring-4 ring-[#1565C0]/25"
+                        : "border-slate-200 dark:border-slate-700 hover:border-[#1565C0]"
+                    }`}
+                  >
+                    <div className="relative h-20 bg-slate-900 overflow-hidden">
+                      <img
+                        src={preset.bannerSvg}
+                        alt={preset.label}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/35 flex items-center justify-center px-3 text-center">
+                        <span className="text-white font-black text-base uppercase tracking-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)] leading-tight">
+                          {preset.label}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-2 flex items-center justify-between">
+                      <span className="font-bold text-sm">{preset.label}</span>
+                      {active && <Check className="w-4 h-4 text-[#1565C0]" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )
       ) : (
@@ -183,12 +251,12 @@ export default function EventHeaderEditor({
                   >
                     <div
                       className={`${
-                        compact ? "h-12 px-2" : "h-24 px-3"
+                        compact ? "h-12 px-2" : "h-20 px-3"
                       } flex items-center justify-center text-center bg-gradient-to-r ${style.bgClass}`}
                     >
                       <span
                         className={`${
-                          compact ? "text-xs" : "text-xl"
+                          compact ? "text-xs" : "text-lg"
                         } font-black truncate ${style.textClass}`}
                       >
                         {flyer.customTitle || "MEGA SALE"}
@@ -210,7 +278,7 @@ export default function EventHeaderEditor({
         </div>
       )}
 
-      {/* Header Color Theme Picker (Applies to all circular layouts) */}
+      {/* Header Color Theme Picker */}
       <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
         <label className="block font-bold text-sm mb-2">{copy.headerThemeLabel}</label>
         <div className="flex flex-wrap gap-2">
@@ -238,17 +306,14 @@ export default function EventHeaderEditor({
         </div>
       </div>
 
-      {/* Headline, Dates, Tagline & Footer Fine Print */}
+      {/* Headline, Dates, Tagline & Footer Fine Print (Aligned single-line labels) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
         {flyer.eventMode === "preset" && (
           <div>
             <label className="block font-bold text-sm mb-1">{copy.presetTitleLabel}</label>
             <input
               type="text"
-              value={
-                flyer.presetTitle ??
-                (EVENT_PRESETS.find((p) => p.id === flyer.presetId)?.label || "")
-              }
+              value={flyer.presetTitle ?? currentPreset.label}
               onChange={(e) =>
                 onUpdateFlyer((p) => ({ ...p, presetTitle: e.target.value }))
               }

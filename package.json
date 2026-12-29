@@ -10,6 +10,7 @@
     "sync:shopify": "node scripts/sync-shopify.mjs"
   },
   "dependencies": {
+    "html-to-image": "^2.3.70",
     "lucide-react": "^0.469.0",
     "next": "^15.1.6",
     "react": "^19.0.0",

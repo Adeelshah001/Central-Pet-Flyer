@@ -354,6 +354,16 @@ export function formatFlyerCardText(
         subtitle = subtitle.replace(/^aerosol\s+foam\b/i, "Aerosol").trim();
       }
 
+      // Tighten redundant metric conversion in cage/product dimension subtitles so sizes fit cleanly
+      // e.g. '30" L x 22" W x 53" H (76 x 56 x 135 cm)' -> '30" L x 22" W x 53" H'
+      subtitle = subtitle
+        .replace(
+          /(\d+(?:\.\d+)?["']?\s*(?:L|W|H)?\s*[x×]\s*\d+(?:\.\d+)?[^()]*)\s*\(\s*\d+[^)]*(?:cm|mm)\s*\)/i,
+          "$1"
+        )
+        .replace(/\s+/g, " ")
+        .trim();
+
       // Drop comma-separated tokens that already appear as a word in the title
       // (e.g. "25W, Standard Base, 1 Bulb" when title has "25W"; "Large, 3-Pack" when title has "Large")
       const parts = subtitle.split(",").map((p) => p.trim()).filter(Boolean);
