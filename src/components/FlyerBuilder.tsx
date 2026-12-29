@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
+  ArrowUp,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FilePlus2,
@@ -27,6 +29,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import EventHeaderEditor from "./EventHeaderEditor";
 import FlyerPreview from "./FlyerPreview";
 import {
   applyBlanketDiscount,
@@ -58,6 +61,28 @@ const MAX_ITEMS = 250;
 const LOCAL_STORAGE_KEY = "central_pet_saved_flyers_v1";
 const ACTIVE_DRAFT_KEY = "central_pet_active_draft_v1";
 const CUSTOM_ITEMS_KEY = "central_pet_custom_items_v1";
+const AUTOSAVE_KEY = "central_pet_autosave_v1";
+
+function formatFlyerTimestamp(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const datePart = d.toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+  const timePart = d.toLocaleTimeString("en-CA", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${datePart} • ${timePart}`;
+}
+
+function flyerContentSignature(doc: FlyerDocument): string {
+  const { updatedAt: _u, createdAt: _c, ...rest } = doc;
+  return JSON.stringify(rest);
+}
 
 interface FlyerBuilderProps {
   username: string;
@@ -70,16 +95,19 @@ interface FlyerBuilderProps {
 
 function createBlankFlyer(username: string): FlyerDocument {
   const defaultPreset = EVENT_PRESETS.find((p) => p.id === "mega-sale") || EVENT_PRESETS[0];
+  const nowIso = new Date().toISOString();
   return {
     id: `flyer-${Date.now()}`,
-    name: `${defaultPreset.label} (${new Date().toLocaleDateString("en-CA")})`,
-    updatedAt: new Date().toISOString(),
+    name: `${defaultPreset.label} (${formatFlyerTimestamp(nowIso)})`,
+    createdAt: nowIso,
+    updatedAt: nowIso,
     updatedBy: username,
     eventMode: "preset",
     presetId: defaultPreset.id,
     presetTitle: defaultPreset.label,
     customTitle: "",
     wordArtStyleId: WORD_ART_STYLES[0].id,
+    headerThemeId: "auto",
     subtitle: defaultPreset.defaultSubtitle,
     dateRange: "",
     promoNote: "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
@@ -197,15 +225,21 @@ export default function FlyerBuilder({
 
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<"home" | "editor">("home");
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step2Tab, setStep2Tab] = useState<"browse" | "pricing">("browse");
+  const [showPreviewHeaderEditor, setShowPreviewHeaderEditor] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [flyer, setFlyer] = useState<FlyerDocument>(() => createBlankFlyer(username));
   const [history, setHistory] = useState<FlyerDocument[]>([]);
 
-  // Saved flyers
+  // Saved flyers & Auto-save (default ON)
   const [savedFlyers, setSavedFlyers] = useState<FlyerDocument[]>([]);
   const [cloudConfigured, setCloudConfigured] = useState<boolean>(true);
+  const [autoSave, setAutoSave] = useState<boolean>(true);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [lastSavedTime, setLastSavedTime] = useState("");
+  const lastSavedSigRef = useRef<string>("");
 
   // Catalog filters
   const [search, setSearch] = useState("");
@@ -251,6 +285,9 @@ export default function FlyerBuilder({
         Array.isArray(loadedCustom) ? loadedCustom.map((item) => [item.id, item]) : []
       );
 
+      const savedAuto = localStorage.getItem(AUTOSAVE_KEY);
+      if (savedAuto === "false") setAutoSave(false);
+
       const raw = localStorage.getItem(ACTIVE_DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as {
@@ -261,6 +298,7 @@ export default function FlyerBuilder({
         };
         if (parsed.flyer && parsed.flyer.id) {
           setFlyer(parsed.flyer);
+          lastSavedSigRef.current = flyerContentSignature(parsed.flyer);
           for (const it of parsed.flyer.items || []) {
             if (it.source === "custom" && !customMap.has(it.id)) {
               customMap.set(it.id, {
@@ -277,7 +315,11 @@ export default function FlyerBuilder({
             }
           }
           if (parsed.view === "home" || parsed.view === "editor") setView(parsed.view);
-          if (parsed.step && [1, 2, 3, 4].includes(parsed.step)) setStep(parsed.step);
+          if (parsed.step === 4) {
+            setStep(3);
+          } else if (parsed.step && [1, 2, 3].includes(parsed.step)) {
+            setStep(parsed.step as 1 | 2 | 3);
+          }
           if (parsed.pricingCols && parsed.pricingCols >= 2 && parsed.pricingCols <= 5) {
             setPricingCols(parsed.pricingCols);
           }
@@ -289,6 +331,24 @@ export default function FlyerBuilder({
     } finally {
       setHydrated(true);
     }
+  }, []);
+
+  // Persist auto-save preference
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, String(autoSave));
+    } catch {
+      // ignore
+    }
+  }, [hydrated, autoSave]);
+
+  // Show floating scroll-to-top button once user scrolls down
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 300);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Auto-save custom catalog items
@@ -367,29 +427,39 @@ export default function FlyerBuilder({
   }
 
   function startNewFlyer() {
+    const blank = createBlankFlyer(username);
     setHistory([]);
-    setFlyer(createBlankFlyer(username));
+    setFlyer(blank);
+    lastSavedSigRef.current = flyerContentSignature(blank);
+    setLastSavedTime("");
     setStep(1);
+    setStep2Tab("browse");
     setView("editor");
   }
 
   function openSavedFlyer(doc: FlyerDocument) {
     setHistory([]);
     setFlyer(doc);
-    setStep(4);
+    lastSavedSigRef.current = flyerContentSignature(doc);
+    setLastSavedTime("");
+    setStep(3);
     setView("editor");
   }
 
   function duplicateSavedFlyer(doc: FlyerDocument) {
+    const nowIso = new Date().toISOString();
     const copyDoc: FlyerDocument = {
       ...doc,
       id: `flyer-${Date.now()}`,
       name: `${doc.name} (Copy)`,
-      updatedAt: new Date().toISOString(),
+      createdAt: nowIso,
+      updatedAt: nowIso,
       updatedBy: username,
     };
     setHistory([]);
     setFlyer(copyDoc);
+    lastSavedSigRef.current = "";
+    setLastSavedTime("");
     setStep(1);
     setView("editor");
   }
@@ -407,49 +477,87 @@ export default function FlyerBuilder({
     }
   }
 
-  async function handleSaveFlyer() {
-    setSaving(true);
-    setSaveMessage("");
-    const presetLabel =
-      EVENT_PRESETS.find((p) => p.id === flyer.presetId)?.label || "Sale Flyer";
-    const autoName =
-      flyer.eventMode === "custom" && flyer.customTitle.trim()
-        ? flyer.customTitle.trim()
-        : `${presetLabel}${flyer.dateRange ? ` — ${flyer.dateRange}` : ""}`;
+  const saveFlyerDoc = useCallback(
+    async (docToSave: FlyerDocument, silent = false) => {
+      setSaving(true);
+      if (!silent) setSaveMessage("");
+      const nowIso = new Date().toISOString();
+      const createdIso = docToSave.createdAt || docToSave.updatedAt || nowIso;
+      const presetLabel =
+        EVENT_PRESETS.find((p) => p.id === docToSave.presetId)?.label || "Sale Flyer";
+      const baseName =
+        docToSave.eventMode === "custom" && docToSave.customTitle.trim()
+          ? docToSave.customTitle.trim()
+          : docToSave.presetTitle?.trim() || presetLabel;
+      const autoName = docToSave.dateRange
+        ? `${baseName} — ${docToSave.dateRange}`
+        : `${baseName} — ${formatFlyerTimestamp(createdIso)}`;
 
-    const toSave: FlyerDocument = {
-      ...flyer,
-      name: autoName,
-      updatedAt: new Date().toISOString(),
-      updatedBy: username,
-    };
-
-    try {
-      const res = await fetch("/api/flyers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toSave),
-      });
-      const data = (await res.json()) as {
-        flyer?: FlyerDocument;
-        cloudConfigured?: boolean;
+      const toSave: FlyerDocument = {
+        ...docToSave,
+        name: autoName,
+        createdAt: createdIso,
+        updatedAt: nowIso,
+        updatedBy: username,
       };
-      const savedDoc = data.flyer || toSave;
-      setFlyer(savedDoc);
-      const nextList = [savedDoc, ...savedFlyers.filter((f) => f.id !== savedDoc.id)];
-      setSavedFlyers(nextList);
+
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(nextList));
+        const res = await fetch("/api/flyers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toSave),
+        });
+        const data = (await res.json()) as {
+          flyer?: FlyerDocument;
+          cloudConfigured?: boolean;
+        };
+        const savedDoc = data.flyer || toSave;
+        lastSavedSigRef.current = flyerContentSignature(savedDoc);
+        setFlyer((prev) =>
+          prev.id === savedDoc.id
+            ? { ...prev, name: savedDoc.name, createdAt: savedDoc.createdAt, updatedAt: savedDoc.updatedAt }
+            : prev
+        );
+        setSavedFlyers((prev) => {
+          const nextList = [savedDoc, ...prev.filter((f) => f.id !== savedDoc.id)];
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(nextList));
+          } catch {
+            // ignore
+          }
+          return nextList;
+        });
+        setCloudConfigured(Boolean(data.cloudConfigured));
+        setLastSavedTime(
+          new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" })
+        );
+        if (!silent) {
+          setSaveMessage(copy.savedOk);
+          setTimeout(() => setSaveMessage(""), 3000);
+        }
       } catch {
-        // ignore
+        // ignore network hiccups during background auto-save
+      } finally {
+        setSaving(false);
       }
-      setCloudConfigured(Boolean(data.cloudConfigured));
-      setSaveMessage(copy.savedOk);
-      setTimeout(() => setSaveMessage(""), 3000);
-    } finally {
-      setSaving(false);
-    }
+    },
+    [copy.savedOk, username]
+  );
+
+  function handleSaveFlyer() {
+    void saveFlyerDoc(flyer, false);
   }
+
+  // Debounced auto-save when Auto-Save is ON and flyer has at least 1 item
+  useEffect(() => {
+    if (!hydrated || !autoSave || view !== "editor" || flyer.items.length === 0) return;
+    const sig = flyerContentSignature(flyer);
+    if (sig === lastSavedSigRef.current) return;
+    const timer = setTimeout(() => {
+      void saveFlyerDoc(flyer, true);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [hydrated, autoSave, view, flyer, saveFlyerDoc]);
 
   function addCatalogProduct(prod: CatalogProduct) {
     if (flyer.items.some((i) => i.id === prod.id)) {
@@ -771,6 +879,31 @@ export default function FlyerBuilder({
                   <Undo2 className="w-4 h-4" />
                   {copy.undo}
                 </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoSave}
+                  onClick={() => setAutoSave((v) => !v)}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm border cursor-pointer transition ${
+                    autoSave
+                      ? "bg-emerald-600/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300"
+                      : dark
+                        ? "bg-slate-800 border-slate-700 text-slate-400"
+                        : "bg-slate-100 border-slate-300 text-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`inline-block w-2.5 h-2.5 rounded-full ${
+                      autoSave ? "bg-emerald-500" : "bg-slate-400"
+                    }`}
+                  />
+                  <span>{autoSave ? copy.autoSaveOn : copy.autoSaveOff}</span>
+                  {autoSave && (saving || lastSavedTime) && (
+                    <span className="text-[11px] opacity-80">
+                      • {saving ? copy.saving : `${copy.autoSavedAt} ${lastSavedTime}`}
+                    </span>
+                  )}
+                </button>
               </>
             )}
 
@@ -861,7 +994,7 @@ export default function FlyerBuilder({
                       <div className="font-extrabold text-lg">{doc.name}</div>
                       <div className="text-sm text-slate-500">
                         {doc.items.length} {copy.itemsUnit} • {doc.orientation} •{" "}
-                        {new Date(doc.updatedAt).toLocaleDateString("en-CA")} ({doc.updatedBy})
+                        {formatFlyerTimestamp(doc.createdAt || doc.updatedAt)} ({doc.updatedBy})
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -897,17 +1030,16 @@ export default function FlyerBuilder({
         </main>
       )}
 
-      {/* 4-STEP EDITOR */}
+      {/* 3-STEP EDITOR */}
       {view === "editor" && (
         <main className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
           {/* Stepper Bar (Hidden when printing) */}
-          <nav className="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <nav className="no-print grid grid-cols-1 sm:grid-cols-3 gap-2">
             {(
               [
                 [1, copy.step1],
                 [2, `${copy.step2} (${flyer.items.length}/${MAX_ITEMS})`],
                 [3, copy.step3],
-                [4, copy.step4],
               ] as const
             ).map(([num, label]) => (
               <button
@@ -931,202 +1063,68 @@ export default function FlyerBuilder({
           {step === 1 && (
             <section className={`no-print rounded-2xl border p-5 sm:p-6 space-y-6 ${cardBg}`}>
               <h2 className="text-2xl font-black">{copy.eventHeading}</h2>
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => updateFlyer((p) => ({ ...p, eventMode: "preset" }))}
-                  className={`px-5 py-3 rounded-xl font-extrabold text-base border-2 cursor-pointer ${
-                    flyer.eventMode === "preset"
-                      ? "bg-[#1565C0] border-[#1565C0] text-white"
-                      : "border-slate-300 dark:border-slate-700"
-                  }`}
-                >
-                  {copy.presetTab}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateFlyer((p) => ({ ...p, eventMode: "custom" }))}
-                  className={`px-5 py-3 rounded-xl font-extrabold text-base border-2 cursor-pointer flex items-center gap-2 ${
-                    flyer.eventMode === "custom"
-                      ? "bg-[#C62828] border-[#C62828] text-white"
-                      : "border-slate-300 dark:border-slate-700"
-                  }`}
-                >
-                  <Sparkles className="w-5 h-5" />
-                  {copy.customTab}
-                </button>
-              </div>
-
-              {flyer.eventMode === "preset" ? (
-                <div className="space-y-6">
-                  {(["Canadian Holidays", "Islamic Holidays", "Store Events"] as const).map(
-                    (group) => (
-                      <div key={group}>
-                        <h3 className="text-lg font-extrabold mb-3 text-[#1565C0] dark:text-sky-400">
-                          {group}
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                          {EVENT_PRESETS.filter((p) => p.group === group).map((preset) => {
-                            const active = flyer.presetId === preset.id;
-                            return (
-                              <button
-                                key={preset.id}
-                                type="button"
-                                onClick={() =>
-                                  updateFlyer((p) => ({
-                                    ...p,
-                                    presetId: preset.id,
-                                    presetTitle: preset.label,
-                                    subtitle: preset.defaultSubtitle,
-                                  }))
-                                }
-                                className={`rounded-xl border-2 overflow-hidden text-left transition cursor-pointer ${
-                                  active
-                                    ? "border-[#1565C0] ring-4 ring-[#1565C0]/25"
-                                    : "border-slate-200 dark:border-slate-700 hover:border-[#1565C0]"
-                                }`}
-                              >
-                                <div className="relative h-24 bg-slate-900 overflow-hidden">
-                                  <img
-                                    src={preset.bannerSvg}
-                                    alt={preset.label}
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <div className="absolute inset-0 bg-black/35 flex items-center justify-center px-3 text-center">
-                                    <span className="text-white font-black text-lg uppercase tracking-tight drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)] leading-tight">
-                                      {preset.label}
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="p-2.5 flex items-center justify-between">
-                                  <span className="font-bold text-sm">{preset.label}</span>
-                                  {active && <Check className="w-5 h-5 text-[#1565C0]" />}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  <div>
-                    <label className="block font-bold text-base mb-1.5">
-                      {copy.customTitleLabel}
-                    </label>
-                    <input
-                      type="text"
-                      value={flyer.customTitle}
-                      onChange={(e) =>
-                        updateFlyer((p) => ({ ...p, customTitle: e.target.value }))
-                      }
-                      placeholder={copy.customTitlePlaceholder}
-                      className={`w-full px-4 py-3.5 rounded-xl border-2 text-lg font-bold ${inputBg}`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-base mb-2">{copy.wordArtLabel}</label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {WORD_ART_STYLES.map((style) => {
-                        const active = flyer.wordArtStyleId === style.id;
-                        return (
-                          <button
-                            key={style.id}
-                            type="button"
-                            onClick={() =>
-                              updateFlyer((p) => ({ ...p, wordArtStyleId: style.id }))
-                            }
-                            className={`rounded-xl border-2 overflow-hidden text-left cursor-pointer ${
-                              active
-                                ? "border-[#1565C0] ring-4 ring-[#1565C0]/25"
-                                : "border-slate-200 dark:border-slate-700"
-                            }`}
-                          >
-                            <div
-                              className={`h-24 px-3 flex items-center justify-center text-center bg-gradient-to-r ${style.bgClass}`}
-                            >
-                              <span className={`text-xl font-black ${style.textClass}`}>
-                                {flyer.customTitle || "MEGA SALE"}
-                              </span>
-                            </div>
-                            <div className="p-2.5 flex items-center justify-between">
-                              <span className="font-bold text-sm">{style.label}</span>
-                              {style.recommended && (
-                                <span className="text-xs px-2 py-0.5 rounded-full bg-[#FBC02D] text-[#111827] font-extrabold">
-                                  {copy.recommended}
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
-                {flyer.eventMode === "preset" && (
-                  <div>
-                    <label className="block font-bold text-sm mb-1">{copy.presetTitleLabel}</label>
-                    <input
-                      type="text"
-                      value={flyer.presetTitle ?? (EVENT_PRESETS.find((p) => p.id === flyer.presetId)?.label || "")}
-                      onChange={(e) => updateFlyer((p) => ({ ...p, presetTitle: e.target.value }))}
-                      className={`w-full px-4 py-3 rounded-xl border text-base font-bold ${inputBg}`}
-                    />
-                  </div>
-                )}
-                <div>
-                  <label className="block font-bold text-sm mb-1">{copy.saleDatesLabel}</label>
-                  <input
-                    type="text"
-                    value={flyer.dateRange}
-                    onChange={(e) => updateFlyer((p) => ({ ...p, dateRange: e.target.value }))}
-                    placeholder={copy.saleDatesPlaceholder}
-                    className={`w-full px-4 py-3 rounded-xl border text-base ${inputBg}`}
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-sm mb-1">{copy.subtitleLabel}</label>
-                  <input
-                    type="text"
-                    value={flyer.subtitle}
-                    onChange={(e) => updateFlyer((p) => ({ ...p, subtitle: e.target.value }))}
-                    className={`w-full px-4 py-3 rounded-xl border text-base ${inputBg}`}
-                  />
-                </div>
-              </div>
+              <EventHeaderEditor
+                flyer={flyer}
+                lang={lang}
+                dark={dark}
+                onUpdateFlyer={updateFlyer}
+              />
             </section>
           )}
 
-          {/* STEP 2: MASTER CATALOG + CUSTOM ITEM */}
+          {/* STEP 2: COMBINED PRODUCTS & PRICING */}
           {step === 2 && (
             <section className={`no-print rounded-2xl border p-5 sm:p-6 space-y-5 ${cardBg}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-black">
-                  {copy.catalogHeading} —{" "}
-                  <span className="text-[#1565C0] dark:text-sky-400">
-                    {flyer.items.length} / {MAX_ITEMS}
-                  </span>
-                </h2>
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep2Tab("browse")}
+                    className={`px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base border-2 cursor-pointer transition ${
+                      step2Tab === "browse"
+                        ? "bg-[#1565C0] border-[#1565C0] text-white shadow-xs"
+                        : "border-slate-300 dark:border-slate-700 hover:border-[#1565C0]"
+                    }`}
+                  >
+                    {copy.browseItemsTab} ({catalog.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep2Tab("pricing")}
+                    className={`px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base border-2 cursor-pointer transition ${
+                      step2Tab === "pricing"
+                        ? "bg-[#C62828] border-[#C62828] text-white shadow-xs"
+                        : "border-slate-300 dark:border-slate-700 hover:border-[#C62828]"
+                    }`}
+                  >
+                    {copy.selectedPricesTab} ({flyer.items.length}/{MAX_ITEMS})
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {step2Tab === "pricing" && flyer.items.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={resetAllDiscounts}
+                      className="px-3.5 py-2.5 rounded-xl border-2 border-amber-500 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      {copy.resetAllDiscounts}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={removeAllItems}
                     disabled={flyer.items.length === 0}
-                    className="px-4 py-3 rounded-xl border-2 border-red-600/40 bg-red-600/10 hover:bg-red-600/20 text-red-700 dark:text-red-300 font-extrabold text-base flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-3.5 py-2.5 rounded-xl border-2 border-red-600/40 bg-red-600/10 hover:bg-red-600/20 text-red-700 dark:text-red-300 font-extrabold text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Trash2 className="w-5 h-5" />
+                    <Trash2 className="w-4 h-4" />
                     {copy.removeAll}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      setStep2Tab("browse");
                       if (showCustomForm) {
                         resetCustomForm();
                       } else {
@@ -1134,13 +1132,16 @@ export default function FlyerBuilder({
                         setShowCustomForm(true);
                       }
                     }}
-                    className="px-4 py-3 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-base flex items-center gap-2 cursor-pointer"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Plus className="w-5 h-5" />
+                    <Plus className="w-4 h-4" />
                     {copy.addCustomItemBtn}
                   </button>
                 </div>
               </div>
+
+              {step2Tab === "browse" && (
+                <div className="space-y-5">
 
               {showCustomForm && (
                 <form
@@ -1378,25 +1379,11 @@ export default function FlyerBuilder({
                   );
                 })}
               </div>
-            </section>
-          )}
+                </div>
+              )}
 
-          {/* STEP 3: PRICING & BLANKET DISCOUNTS */}
-          {step === 3 && (
-            <section className={`no-print rounded-2xl border p-5 sm:p-6 space-y-6 ${cardBg}`}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-black">{copy.pricingHeading}</h2>
-                {flyer.items.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={resetAllDiscounts}
-                    className="px-4 py-2.5 rounded-xl border-2 border-amber-500 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    {copy.resetAllDiscounts}
-                  </button>
-                )}
-              </div>
+              {step2Tab === "pricing" && (
+                <div className="space-y-6">
 
               {/* Blanket Discount Bar */}
               <div
@@ -1557,7 +1544,7 @@ export default function FlyerBuilder({
               {/* Editable Item Grid with Image Previews + Reset Discount */}
               {flyer.items.length === 0 ? (
                 <p className="text-center text-slate-500 py-8">
-                  Go back to Step 2 to select products first.
+                  Switch to Browse &amp; Add Items above to select products first.
                 </p>
               ) : (
                 <div
@@ -1683,11 +1670,13 @@ export default function FlyerBuilder({
                     })}
                 </div>
               )}
+                </div>
+              )}
             </section>
           )}
 
-          {/* STEP 4: SMART LAYOUT, PREVIEW & PRINT PDF */}
-          {step === 4 && (
+          {/* STEP 3: SMART LAYOUT, PREVIEW & PRINT PDF */}
+          {step === 3 && (
             <section className="space-y-5">
               <div className={`no-print rounded-2xl border p-5 space-y-5 ${cardBg}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1819,6 +1808,47 @@ export default function FlyerBuilder({
                   </div>
                 </div>
 
+                {/* Collapsible Event & Header Editor directly on Preview Page */}
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowPreviewHeaderEditor((v) => !v)}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 font-extrabold text-sm cursor-pointer transition ${
+                      showPreviewHeaderEditor
+                        ? "border-[#1565C0] bg-sky-50 text-[#0D47A1] dark:bg-blue-950/70 dark:text-sky-300"
+                        : "border-slate-300 dark:border-slate-700 hover:border-[#1565C0]"
+                    }`}
+                  >
+                    <Pencil className="w-4 h-4" />
+                    <span>
+                      {showPreviewHeaderEditor ? copy.hideHeaderToggle : copy.editHeaderToggle}
+                    </span>
+                    {showPreviewHeaderEditor ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </button>
+
+                  {showPreviewHeaderEditor && (
+                    <div
+                      className={`p-4 rounded-xl border ${
+                        dark
+                          ? "border-slate-700 bg-slate-800/40"
+                          : "border-slate-200 bg-slate-50/70"
+                      }`}
+                    >
+                      <EventHeaderEditor
+                        flyer={flyer}
+                        lang={lang}
+                        dark={dark}
+                        compact
+                        onUpdateFlyer={updateFlyer}
+                      />
+                    </div>
+                  )}
+                </div>
+
                 {/* Pre-Export Business Owner Sanity Check */}
                 {(() => {
                   const badPriceCount = flyer.items.filter(
@@ -1841,7 +1871,7 @@ export default function FlyerBuilder({
                         </span>
                       )}
                       {missingDate && (
-                        <span>• Event date range is blank (optional in Step 1)</span>
+                        <span>• Event date range is blank (optional)</span>
                       )}
                     </div>
                   );
@@ -1860,16 +1890,16 @@ export default function FlyerBuilder({
             <button
               type="button"
               disabled={step === 1}
-              onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : s))}
+              onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3) : s))}
               className="px-5 py-3.5 rounded-xl border-2 border-slate-300 dark:border-slate-700 font-extrabold text-base flex items-center gap-2 disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-5 h-5" />
               {copy.prevStep}
             </button>
-            {step < 4 && (
+            {step < 3 && (
               <button
                 type="button"
-                onClick={() => setStep((s) => ((s + 1) as 1 | 2 | 3 | 4))}
+                onClick={() => setStep((s) => ((s + 1) as 1 | 2 | 3))}
                 className="px-6 py-3.5 rounded-xl bg-[#1565C0] hover:bg-[#0D47A1] text-white font-extrabold text-base flex items-center gap-2 shadow-md cursor-pointer"
               >
                 {copy.nextStep}
@@ -2015,6 +2045,18 @@ export default function FlyerBuilder({
             })()}
           </div>
         </div>
+      )}
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label={copy.backToTop}
+          title={copy.backToTop}
+          className="no-print fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-[#1565C0] hover:bg-[#0D47A1] text-white shadow-lg border-2 border-white/30 flex items-center justify-center transition cursor-pointer"
+        >
+          <ArrowUp className="w-6 h-6" />
+        </button>
       )}
     </div>
   );

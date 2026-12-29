@@ -704,7 +704,12 @@ export function isCircularLayout(layoutId: FlyerDocument["layoutId"]): boolean {
 export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
   const preset = EVENT_PRESETS.find((p) => p.id === flyer.presetId) || EVENT_PRESETS[0];
   const logo = STORE_LOGOS[flyer.logoVariant] || STORE_LOGOS.parrot;
-  const theme = getCircularTheme(flyer.presetId, flyer.eventMode, flyer.wordArtStyleId);
+  const theme = getCircularTheme(
+    flyer.presetId,
+    flyer.eventMode,
+    flyer.wordArtStyleId,
+    flyer.headerThemeId
+  );
 
   const eventTitle =
     flyer.eventMode === "preset"
@@ -927,13 +932,17 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                   {eventTitle}
                 </h1>
                 <div
-                  className="mt-1 max-w-[92%] -skew-x-12 rounded-xs px-6 py-0.5 shadow-lg"
+                  className="mt-1 max-w-[92%] -skew-x-12 rounded-xs px-5 py-0.5 shadow-lg"
                   style={{ background: theme.ribbonBg, color: theme.ribbonText }}
                 >
-                  <span className="inline-block skew-x-12 text-[12px] font-black uppercase tracking-[0.22em]">
-                    {flyer.subtitle?.trim() && flyer.subtitle.trim().length <= 26
-                      ? flyer.subtitle.trim()
-                      : "SALES EVENT"}
+                  <span
+                    className={`inline-block skew-x-12 font-black uppercase ${
+                      (flyer.subtitle?.trim().length || 0) > 28
+                        ? "text-[10px] tracking-[0.1em]"
+                        : "text-[12px] tracking-[0.2em]"
+                    }`}
+                  >
+                    {flyer.subtitle?.trim() || "SALES EVENT"}
                   </span>
                 </div>
 
@@ -1102,11 +1111,14 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                     {eventTitle}
                   </div>
                   <div
-                    className={`font-extrabold uppercase leading-none tracking-[0.16em] text-white ${
-                      isLandscape ? "text-[10.5px]" : "text-[11.5px]"
+                    className={`font-extrabold uppercase leading-snug tracking-[0.12em] text-white ${
+                      isLandscape ? "text-[10px]" : "text-[11px]"
                     }`}
                   >
-                    {flyer.dateRange ? `YOUR DAILY PET ESSENTIALS • ${flyer.dateRange}` : "YOUR DAILY PET ESSENTIALS"}
+                    {(() => {
+                      const sub = flyer.subtitle?.trim() || "YOUR DAILY PET ESSENTIALS";
+                      return flyer.dateRange ? `${sub} • ${flyer.dateRange}` : sub;
+                    })()}
                   </div>
                 </div>
               </div>
@@ -1198,21 +1210,28 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
             >
               <CircularBackdropMotifs theme={theme} />
 
-              <div className="relative z-10 flex items-center justify-between bg-black/35 px-3 py-1 text-white border-b border-white/15">
-                <div className="flex items-center gap-2">
+              <div className="relative z-10 flex items-center justify-between gap-2 bg-black/35 px-3 py-1 text-white border-b border-white/15">
+                <div className="flex min-w-0 items-center gap-2">
                   <img
                     src={logo.src}
                     alt="Central Pet Inc."
                     crossOrigin="anonymous"
-                    className="h-6 w-auto rounded bg-white px-1 py-0.5 object-contain"
+                    className="h-6 w-auto shrink-0 rounded bg-white px-1 py-0.5 object-contain"
                   />
-                  <span className="text-xs font-black uppercase tracking-wide">
-                    CENTRAL PET INC. — {eventTitle}
-                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-xs font-black uppercase tracking-wide">
+                      CENTRAL PET INC. — {eventTitle}
+                    </div>
+                    {flyer.subtitle?.trim() && (
+                      <div className="truncate text-[9px] font-semibold text-slate-200">
+                        {flyer.subtitle.trim()}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 {flyer.dateRange && (
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
+                    className="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase"
                     style={{ backgroundColor: theme.accentGold, color: "#0B1F3A" }}
                   >
                     {flyer.dateRange}
@@ -1361,7 +1380,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 className="h-9 w-auto rounded-lg bg-white px-1.5 py-0.5 object-contain shadow-md"
               />
 
-              <div className="flex flex-col items-center -rotate-1">
+              <div className="flex max-w-[66%] flex-col items-center -rotate-1">
                 <div
                   className="rounded-xl px-5 py-1 text-center"
                   style={{
@@ -1375,7 +1394,7 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                       isLandscape ? "text-[16px]" : "text-[20px]"
                     }`}
                   >
-                    TOP PET BRANDS FOR
+                    {eventTitle}
                   </div>
                 </div>
                 <div
@@ -1384,17 +1403,21 @@ export default function CircularLayouts({ flyer }: { flyer: FlyerDocument }) {
                 >
                   <span
                     className={`inline-block skew-x-12 font-black uppercase italic tracking-wide ${
-                      isLandscape ? "text-[15px]" : "text-[18px]"
+                      (flyer.subtitle?.trim().length || 0) > 26
+                        ? "text-[10.5px]"
+                        : isLandscape
+                          ? "text-[13px]"
+                          : "text-[15px]"
                     }`}
                   >
-                    SUPER LOW PRICES
+                    {flyer.subtitle?.trim() || "SUPER LOW PRICES"}
                   </span>
                 </div>
               </div>
 
               <div className="text-right text-white">
                 <div className="text-[10px] font-black uppercase tracking-wide">
-                  {eventTitle}
+                  CENTRAL PET INC.
                 </div>
                 {flyer.dateRange && (
                   <div

@@ -205,11 +205,32 @@ function resolveThemeFamily(
   }
 }
 
+import type { CircularThemeId } from "./types";
+
+export const CIRCULAR_THEME_OPTIONS: {
+  id: CircularThemeId;
+  label: string;
+  swatch: string;
+}[] = [
+  { id: "auto", label: "Auto (Match Event)", swatch: "linear-gradient(135deg, #1565C0 0%, #C62828 100%)" },
+  { id: "navy-royal", label: "Central Pet Navy", swatch: "linear-gradient(135deg, #1565C0 0%, #0B1F3A 100%)" },
+  { id: "christmas", label: "Holiday Red & Green", swatch: "linear-gradient(135deg, #C62828 0%, #14532D 100%)" },
+  { id: "crimson-navy", label: "Crimson & Navy", swatch: "linear-gradient(135deg, #C62828 0%, #0B1F3A 100%)" },
+  { id: "forest-gold", label: "Forest & Gold", swatch: "linear-gradient(135deg, #2E7D32 0%, #072213 100%)" },
+  { id: "charcoal-gold", label: "Charcoal & Gold", swatch: "linear-gradient(135deg, #C62828 0%, #111827 100%)" },
+  { id: "burgundy-gold", label: "Burgundy & Gold", swatch: "linear-gradient(135deg, #9F1239 0%, #1C0A10 100%)" },
+];
+
 export function getCircularTheme(
   presetId: string,
   eventMode: "preset" | "custom",
-  wordArtStyleId?: string
+  wordArtStyleId?: string,
+  headerThemeId?: CircularThemeId
 ): CircularTheme {
+  if (headerThemeId && headerThemeId !== "auto" && headerThemeId in THEME_FAMILIES) {
+    return THEME_FAMILIES[headerThemeId as ThemeFamilyId];
+  }
+
   const family = resolveThemeFamily(presetId, eventMode, wordArtStyleId);
   const base = THEME_FAMILIES[family];
 

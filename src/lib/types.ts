@@ -63,9 +63,19 @@ export interface WordArtStyle {
   subtitleClass: string;
 }
 
+export type CircularThemeId =
+  | "auto"
+  | "navy-royal"
+  | "christmas"
+  | "crimson-navy"
+  | "forest-gold"
+  | "charcoal-gold"
+  | "burgundy-gold";
+
 export interface FlyerDocument {
   id: string;
   name: string;
+  createdAt?: string;
   updatedAt: string;
   updatedBy: string;
   eventMode: "preset" | "custom";
@@ -73,6 +83,7 @@ export interface FlyerDocument {
   presetTitle?: string;
   customTitle: string;
   wordArtStyleId: string;
+  headerThemeId?: CircularThemeId;
   subtitle: string;
   dateRange: string;
   promoNote: string;
