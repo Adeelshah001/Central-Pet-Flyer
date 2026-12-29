@@ -1,9 +1,9 @@
 {
   "id": "flyer-1797626734399",
-  "name": "Super Central Pet Shah Sale Bhai Sahaabbbb!!!!!!!!!!!!!!!!!!!!!!!!!11",
-  "updatedAt": "2026-12-18T20:48:46.702Z",
-  "updatedBy": "adeelshah",
-  "eventMode": "custom",
+  "name": "Mega Store Sale — 2026-2027",
+  "updatedAt": "2026-12-29T19:27:29.679Z",
+  "updatedBy": "qasimshah",
+  "eventMode": "preset",
   "presetId": "mega-sale",
   "customTitle": "Super Central Pet Shah Sale Bhai Sahaabbbb!!!!!!!!!!!!!!!!!!!!!!!!!11",
   "wordArtStyleId": "classic-blue",
@@ -234,5 +234,6 @@
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/F6212A65-3ED8-47FD-9CC5-9A7B7DCE3B7E.jpg?v=1783873875"
     }
-  ]
+  ],
+  "createdAt": "2026-12-18T20:48:46.702Z"
 }
