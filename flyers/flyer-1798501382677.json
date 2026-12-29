@@ -1,7 +1,7 @@
 {
   "id": "flyer-1798501382677",
   "name": "New Year's Sale — JAN1 TO JAN 31, 2027",
-  "updatedAt": "2026-12-29T23:27:45.163Z",
+  "updatedAt": "2026-12-29T23:27:48.253Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -155,7 +155,7 @@
       "brand": "All Living Things",
       "category": "Reptile",
       "regularPrice": 29.98,
-      "salePrice": 29.98,
+      "salePrice": 9.98,
       "sizeOrSpec": "°C / °F Digital Display",
       "highlights": [
         "Monitors temperature and humidity levels accurately",
