@@ -1,13 +1,13 @@
 {
   "id": "flyer-1797626734399",
-  "name": "Labour Day Sale — 2026-2027",
-  "updatedAt": "2026-12-29T19:42:26.600Z",
+  "name": "New Year's Sale — 2026-2027",
+  "updatedAt": "2026-12-29T19:42:30.844Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
-  "presetId": "labour-day",
+  "presetId": "new-years",
   "customTitle": "Super Central Pet Shah Sale Bhai Sahaabbbb!!!!!!!!!!!!!!!!!!!!!!!!!11",
   "wordArtStyleId": "classic-blue",
-  "subtitle": "End-of-Summer Savings While Supplies Last!",
+  "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "2026-2027",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
   "layoutId": "promo-cover",
@@ -225,5 +225,5 @@
     }
   ],
   "createdAt": "2026-12-18T20:48:46.702Z",
-  "presetTitle": "Labour Day Sale"
+  "presetTitle": "New Year's Sale"
 }
