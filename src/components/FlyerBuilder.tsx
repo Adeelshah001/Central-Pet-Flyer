@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Check,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -203,6 +204,70 @@ function DecimalInput({
   );
 }
 
+function OrientationShapeIcon({
+  orientation,
+  active,
+}: {
+  orientation: PageOrientation;
+  active: boolean;
+}) {
+  const frameClass =
+    orientation === "portrait"
+      ? "w-5 h-7"
+      : orientation === "landscape"
+        ? "w-7 h-5"
+        : "w-6 h-6";
+  const borderClass = active
+    ? "border-white bg-white/15"
+    : "border-slate-500 dark:border-slate-400 bg-slate-100 dark:bg-slate-800";
+  const barClass = active ? "bg-white/90" : "bg-[#1565C0] dark:bg-sky-400";
+  const cellClass = active ? "bg-white/60" : "bg-slate-400/70 dark:bg-slate-500";
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex flex-col justify-between p-[2px] rounded-[3px] border-2 shrink-0 ${frameClass} ${borderClass}`}
+    >
+      <span className={`w-full h-[3px] rounded-[1px] ${barClass}`} />
+      <span className="grid grid-cols-2 gap-[1.5px] flex-1 mt-[2px]">
+        <span className={`rounded-[1px] ${cellClass}`} />
+        <span className={`rounded-[1px] ${cellClass}`} />
+        <span className={`rounded-[1px] ${cellClass}`} />
+        <span className={`rounded-[1px] ${cellClass}`} />
+      </span>
+    </span>
+  );
+}
+
+function hydrateFlyerItemImages(
+  items: FlyerItem[],
+  catalogList: CatalogProduct[]
+): FlyerItem[] {
+  if (!items.length || !catalogList.length) return items;
+  const byId = new Map<string, CatalogProduct>();
+  const byTitle = new Map<string, CatalogProduct>();
+  for (const prod of catalogList) {
+    byId.set(prod.id, prod);
+    const normTitle = prod.title.trim().toLowerCase();
+    if (!byTitle.has(normTitle)) byTitle.set(normTitle, prod);
+  }
+  let changed = false;
+  const next = items.map((item) => {
+    const match = byId.get(item.id) || byTitle.get(item.title.trim().toLowerCase());
+    if (!match?.imageUrl) return item;
+    const missingImg = !item.imageUrl || !item.imageUrl.trim();
+    const shouldUpgradeToLocal =
+      item.source !== "custom" &&
+      match.imageUrl.startsWith("/assets/") &&
+      item.imageUrl !== match.imageUrl;
+    if (missingImg || shouldUpgradeToLocal) {
+      changed = true;
+      return { ...item, imageUrl: match.imageUrl };
+    }
+    return item;
+  });
+  return changed ? next : items;
+}
+
 export default function FlyerBuilder({
   username,
   lang,
@@ -246,6 +311,7 @@ export default function FlyerBuilder({
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("ALL");
   const [sourceFilter, setSourceFilter] = useState<"all" | "shopify" | "drive" | "custom">("all");
+  const [showAddedOnly, setShowAddedOnly] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [editingCustomId, setEditingCustomId] = useState<string | null>(null);
 
@@ -298,8 +364,12 @@ export default function FlyerBuilder({
           pricingCols?: number;
         };
         if (parsed.flyer && parsed.flyer.id) {
-          setFlyer(parsed.flyer);
-          lastSavedSigRef.current = flyerContentSignature(parsed.flyer);
+          const hydratedDraft: FlyerDocument = {
+            ...parsed.flyer,
+            items: hydrateFlyerItemImages(parsed.flyer.items || [], baseCatalog),
+          };
+          setFlyer(hydratedDraft);
+          lastSavedSigRef.current = flyerContentSignature(hydratedDraft);
           for (const it of parsed.flyer.items || []) {
             if (it.source === "custom" && !customMap.has(it.id)) {
               customMap.set(it.id, {
@@ -332,7 +402,15 @@ export default function FlyerBuilder({
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [baseCatalog]);
+
+  // Keep active flyer item photos in sync with catalog (heals saved flyers with missing/stale imageUrl)
+  useEffect(() => {
+    setFlyer((prev) => {
+      const nextItems = hydrateFlyerItemImages(prev.items, catalog);
+      return nextItems === prev.items ? prev : { ...prev, items: nextItems };
+    });
+  }, [catalog]);
 
   // Persist auto-save preference
   useEffect(() => {
@@ -439,9 +517,13 @@ export default function FlyerBuilder({
   }
 
   function openSavedFlyer(doc: FlyerDocument) {
+    const hydratedDoc: FlyerDocument = {
+      ...doc,
+      items: hydrateFlyerItemImages(doc.items || [], catalog),
+    };
     setHistory([]);
-    setFlyer(doc);
-    lastSavedSigRef.current = flyerContentSignature(doc);
+    setFlyer(hydratedDoc);
+    lastSavedSigRef.current = flyerContentSignature(hydratedDoc);
     setLastSavedTime("");
     setStep(3);
     setView("editor");
@@ -451,6 +533,7 @@ export default function FlyerBuilder({
     const nowIso = new Date().toISOString();
     const copyDoc: FlyerDocument = {
       ...doc,
+      items: hydrateFlyerItemImages(doc.items || [], catalog),
       id: `flyer-${Date.now()}`,
       name: `${doc.name} (Copy)`,
       createdAt: nowIso,
@@ -796,9 +879,12 @@ export default function FlyerBuilder({
     }));
   }
 
+  const selectedIdSet = useMemo(() => new Set(flyer.items.map((i) => i.id)), [flyer.items]);
+
   const filteredCatalog = useMemo(() => {
     const q = search.trim().toLowerCase();
     return catalog.filter((item) => {
+      if (showAddedOnly && !selectedIdSet.has(item.id)) return false;
       if (sourceFilter !== "all" && item.source !== sourceFilter) return false;
       if (catFilter !== "ALL" && item.category !== catFilter) return false;
       if (!q) return true;
@@ -808,9 +894,7 @@ export default function FlyerBuilder({
         item.category.toLowerCase().includes(q)
       );
     });
-  }, [catalog, search, catFilter, sourceFilter]);
-
-  const selectedIdSet = useMemo(() => new Set(flyer.items.map((i) => i.id)), [flyer.items]);
+  }, [catalog, search, catFilter, sourceFilter, showAddedOnly, selectedIdSet]);
   const totalRows = Math.max(1, Math.ceil(flyer.items.length / pricingCols));
   const layoutRec = useMemo(() => recommendLayoutWithReason(flyer.items), [flyer.items]);
   const recommendedLayoutId = layoutRec.layoutId;
@@ -1292,7 +1376,7 @@ export default function FlyerBuilder({
               )}
 
               {/* Search & Filter Controls */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="relative">
                   <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
                   <input
@@ -1327,6 +1411,22 @@ export default function FlyerBuilder({
                   <option value="shopify">{copy.shopifySource}</option>
                   <option value="drive">{copy.driveSource}</option>
                 </select>
+                <button
+                  type="button"
+                  onClick={() => setShowAddedOnly((v) => !v)}
+                  className={`px-4 py-3 rounded-xl border-2 text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition ${
+                    showAddedOnly
+                      ? "bg-[#1565C0] border-[#1565C0] text-white shadow-xs"
+                      : dark
+                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:border-[#1565C0]"
+                        : "border-slate-300 bg-white text-slate-800 hover:border-[#1565C0]"
+                  }`}
+                >
+                  <Check className="w-4 h-4 shrink-0" />
+                  <span>
+                    {copy.onFlyerOnly} ({flyer.items.length})
+                  </span>
+                </button>
               </div>
 
               {flyer.items.length >= MAX_ITEMS && (
@@ -1631,16 +1731,27 @@ export default function FlyerBuilder({
                             <span>
                               {showAdvancedPricing ? `R${rowNum} • C${colNum}` : `#${idx + 1}`}
                             </span>
-                            {pricing.hasDiscount && (
+                            <div className="flex items-center gap-2">
+                              {pricing.hasDiscount && (
+                                <button
+                                  type="button"
+                                  onClick={() => resetItemDiscount(item.id)}
+                                  className="text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  {copy.resetDiscount}
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => resetItemDiscount(item.id)}
-                                className="text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                                onClick={() => removeFlyerItem(item.id)}
+                                className="text-red-600 dark:text-red-400 hover:underline flex items-center gap-1 cursor-pointer"
+                                title={copy.removeItem}
                               >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                                {copy.resetDiscount}
+                                <Trash2 className="w-3.5 h-3.5" />
+                                {copy.removeItem}
                               </button>
-                            )}
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-2.5">
@@ -1826,13 +1937,17 @@ export default function FlyerBuilder({
                           key={val}
                           type="button"
                           onClick={() => updateFlyer((p) => ({ ...p, orientation: val }))}
-                          className={`px-3.5 py-2 rounded-xl border-2 font-bold text-sm cursor-pointer ${
+                          className={`px-3.5 py-2 rounded-xl border-2 font-bold text-sm flex items-center gap-2.5 cursor-pointer ${
                             flyer.orientation === val
                               ? "bg-[#1565C0] border-[#1565C0] text-white"
-                              : "border-slate-300 dark:border-slate-700"
+                              : "border-slate-300 dark:border-slate-700 hover:border-[#1565C0]"
                           }`}
                         >
-                          {label}
+                          <OrientationShapeIcon
+                            orientation={val}
+                            active={flyer.orientation === val}
+                          />
+                          <span>{label}</span>
                         </button>
                       ))}
                     </div>
@@ -2140,17 +2255,32 @@ export default function FlyerBuilder({
                         </>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        removeFlyerItem(inspectedItem.id);
-                        setInspectedItemId(null);
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      {copy.removeItem}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeFlyerItem(inspectedItem.id);
+                          setInspectedItemId(null);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        {copy.removeItem}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (document.activeElement instanceof HTMLElement) {
+                            document.activeElement.blur();
+                          }
+                          setInspectedItemId(null);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#2E7D32] hover:bg-green-800 text-white font-extrabold text-sm flex items-center gap-1.5 shadow-xs cursor-pointer"
+                      >
+                        <Check className="w-4 h-4" />
+                        {copy.savePricing}
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
