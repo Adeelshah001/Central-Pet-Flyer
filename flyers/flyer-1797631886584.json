@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797631886584",
   "name": "New Year's Sale — Dec 28, 2026 • 6:38 p.m.",
-  "updatedAt": "2026-12-29T23:38:34.878Z",
+  "updatedAt": "2026-12-29T23:38:41.207Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -220,7 +220,7 @@
       "brand": "Avenue",
       "category": "Dog",
       "regularPrice": 3.99,
-      "salePrice": 3.59,
+      "salePrice": 1.99,
       "sizeOrSpec": "10 ft (3 m)",
       "highlights": [
         "Durable vinyl-coated galvanized steel cable",
