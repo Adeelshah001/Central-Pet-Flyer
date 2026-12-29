@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797631886584",
   "name": "New Year's Sale — Dec 28, 2026 • 6:38 p.m.",
-  "updatedAt": "2026-12-29T23:37:25.850Z",
+  "updatedAt": "2026-12-29T23:37:44.348Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -107,7 +107,7 @@
       "brand": "Dogit",
       "category": "Dog",
       "regularPrice": 3.99,
-      "salePrice": 3.19,
+      "salePrice": 1.99,
       "sizeOrSpec": "2 x 20 Bags (29.5 x 23 cm / 11.6\" x 9\")",
       "highlights": [
         "Convenient dispenser keeps waste bags within easy reach",
