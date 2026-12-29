@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797626734399",
   "name": "Anniversary Sale — 2026-2027",
-  "updatedAt": "2026-12-29T19:40:59.602Z",
+  "updatedAt": "2026-12-29T19:41:03.465Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "anniversary",
@@ -10,21 +10,10 @@
   "subtitle": "Celebrating Years of Serving Toronto & Scarborough Pet Lovers!",
   "dateRange": "2026-2027",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "promo-cover",
   "orientation": "landscape",
   "logoVariant": "parrot",
   "items": [
-    {
-      "id": "shopify-10822706004262",
-      "source": "shopify",
-      "title": "EARTHMD Diatomaceous Earth",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 19.99,
-      "salePrice": 19.99,
-      "sizeOrSpec": "275 g",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/0147562_137088_01.jpg?v=1793035811"
-    },
     {
       "id": "shopify-10822771048742",
       "source": "shopify",
