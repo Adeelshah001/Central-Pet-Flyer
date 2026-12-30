@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-30T19:26:52.741Z",
+  "updatedAt": "2026-12-30T19:27:19.875Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,7 +11,7 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "blowout-circular",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
@@ -348,57 +348,6 @@
       "imageUrl": "/assets/products/drive-boyu-fish-net-4-inch.png"
     },
     {
-      "id": "drive-central-pet-premium-bird-cage-with-play-top",
-      "source": "drive",
-      "title": "Premium Bird Cage with Play Top",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 1099.98,
-      "salePrice": 249.99,
-      "sizeOrSpec": "30\" L x 22\" W x 53\" H (76 x 56 x 135 cm)",
-      "highlights": [
-        "Play top includes ladder, perch, and stainless steel food & water bowls",
-        "Spacious interior gives birds room to move, play, and stretch",
-        "Durable powder-coated metal construction for strength and safety",
-        "Slide-out bottom tray makes cleaning quick and hassle-free"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-with-play-top.png"
-    },
-    {
-      "id": "drive-pedi-paws-cordless-pet-nail-trimmer",
-      "source": "drive",
-      "title": "Pedi Paws Cordless Pet Nail Trimmer",
-      "brand": "Pedi Paws",
-      "category": "Dog",
-      "regularPrice": 19.99,
-      "salePrice": 17.99,
-      "sizeOrSpec": "Battery Powered (Cordless)",
-      "highlights": [
-        "Rotating emery bands gently file nails without cracking or splintering",
-        "Quiet, low-vibration motor helps keep pets calm",
-        "Built-in chamber traps nail dust for a cleaner trim",
-        "Cordless battery-powered design (90% off)"
-      ],
-      "imageUrl": "/assets/products/drive-pedi-paws-cordless-pet-nail-trimmer.png"
-    },
-    {
-      "id": "drive-natures-miracle-litter-deodorising-powder-567g",
-      "source": "drive",
-      "title": "Nature's Miracle Litter Deodorising Powder",
-      "brand": "Nature's Miracle",
-      "category": "Cat",
-      "regularPrice": 9.98,
-      "salePrice": 9.29,
-      "sizeOrSpec": "567 g",
-      "highlights": [
-        "Neutralizes tough cat urine and feces litter box odors",
-        "Works with all types of cat litter",
-        "Great for multi-cat homes",
-        "Easy sprinkle-in application keeps litter areas fresher longer"
-      ],
-      "imageUrl": "/assets/products/drive-natures-miracle-litter-deodorising-powder-567g.png"
-    },
-    {
       "id": "drive-tetra-whisper-filter-cartridge-large-3-pack",
       "source": "drive",
       "title": "Tetra Whisper Large Filter Cartridges",
@@ -431,23 +380,6 @@
         "USDA Certified biobased and non-toxic around people and pets"
       ],
       "imageUrl": "/assets/products/drive-urine-off-dog-puppy-formula-473ml.png"
-    },
-    {
-      "id": "drive-fluval-chi-grass-plant",
-      "source": "drive",
-      "title": "Fluval Chi Aquarium Grass Plant",
-      "brand": "Fluval",
-      "category": "Aquatic",
-      "regularPrice": 13.98,
-      "salePrice": 12.58,
-      "sizeOrSpec": "",
-      "highlights": [
-        "Realistic grass design adds a natural look to any aquarium",
-        "Zero maintenance—no trimming or watering needed",
-        "Non-toxic materials safe for fish and shrimp",
-        "Simple drop-in placement with no setup required"
-      ],
-      "imageUrl": "/assets/products/drive-fluval-chi-grass-plant.png"
     },
     {
       "id": "custom-1797653016968",
