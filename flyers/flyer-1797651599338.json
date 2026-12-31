@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:06:23.770Z",
+  "updatedAt": "2026-12-31T05:06:38.157Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,7 +11,7 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "blowout-circular",
+  "layoutId": "promo-cover",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
@@ -91,91 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-exo-terra-analog-thermometer-pt2465",
-      "source": "drive",
-      "title": "Exo Terra Analog Terrarium Thermometer",
-      "brand": "Exo Terra",
-      "category": "Reptile",
-      "regularPrice": 9.98,
-      "salePrice": 8.98,
-      "sizeOrSpec": "PT2465, Analog",
-      "highlights": [
-        "Color-coded scale for quick temperature checks",
-        "Accurate, reliable analog monitoring for terrariums",
-        "Helps maintain ideal habitat temperatures for all reptiles",
-        "Compact design installs easily in any enclosure"
-      ],
-      "imageUrl": "/assets/products/drive-exo-terra-analog-thermometer-pt2465.png"
-    },
-    {
-      "id": "drive-zoo-med-reptisun-10-0-uvb-13w",
-      "source": "drive",
-      "title": "Zoo Med ReptiSun 10.0 UVB Fluorescent Lamp (13W)",
-      "brand": "Zoo Med",
-      "category": "Reptile",
-      "regularPrice": 34.99,
-      "salePrice": 9.99,
-      "sizeOrSpec": "13W, 10.0 UVB (Desert)",
-      "highlights": [
-        "10.0 UVB output tailored for desert reptiles",
-        "Promotes calcium absorption and helps prevent metabolic bone disease",
-        "Ideal for bearded dragons and other desert lizards",
-        "Simulates natural sunlight to support reptile vitality"
-      ],
-      "imageUrl": "/assets/products/drive-zoo-med-reptisun-10-0-uvb-13w.png"
-    },
-    {
-      "id": "drive-python-no-spill-clean-and-fill-25ft",
-      "source": "drive",
-      "title": "Python No Spill Clean and Fill Aquarium Maintenance System",
-      "brand": "Python",
-      "category": "Aquatic",
-      "regularPrice": 129.98,
-      "salePrice": 116.98,
-      "sizeOrSpec": "25 ft (7.5 m) Complete System",
-      "highlights": [
-        "Complete aquarium water changer and gravel washer system",
-        "Siphons and fills directly from your sink with no buckets or spills",
-        "Non-electric; operates on normal faucet water pressure",
-        "Includes 25 ft hose, gravel washer, and faucet adapter"
-      ],
-      "imageUrl": "/assets/products/drive-python-no-spill-clean-and-fill-25ft.png"
-    },
-    {
-      "id": "drive-boyu-fish-net-5-inch",
-      "source": "drive",
-      "title": "Boyu Aquarium Fish Net (5 inch)",
-      "brand": "Boyu",
-      "category": "Aquatic",
-      "regularPrice": 5.98,
-      "salePrice": 5.38,
-      "sizeOrSpec": "125 mm (5\")",
-      "highlights": [
-        "Fine mesh netting safely catches fish without harm",
-        "Strong, durable frame built to last",
-        "Lightweight and easy to handle",
-        "Ideal for aquariums, ponds, and routine tank care"
-      ],
-      "imageUrl": "/assets/products/drive-boyu-fish-net-5-inch.png"
-    },
-    {
-      "id": "drive-boyu-fish-net-4-inch",
-      "source": "drive",
-      "title": "Boyu Aquarium Fish Net (4 inch)",
-      "brand": "Boyu",
-      "category": "Aquatic",
-      "regularPrice": 3.98,
-      "salePrice": 0.99,
-      "sizeOrSpec": "100 mm (4\")",
-      "highlights": [
-        "Fine mesh netting safely catches fish without harm",
-        "Strong, durable frame built to last",
-        "Lightweight and easy to handle",
-        "Ideal for aquariums, ponds, and routine tank care"
-      ],
-      "imageUrl": "/assets/products/drive-boyu-fish-net-4-inch.png"
     },
     {
       "id": "drive-tetra-whisper-filter-cartridge-large-3-pack",
