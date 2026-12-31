@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:06:44.435Z",
+  "updatedAt": "2026-12-31T05:06:50.226Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,7 +11,7 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "promo-cover",
+  "layoutId": "dynamic-circular",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
@@ -91,23 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-zoo-med-reptivite-with-d3-2oz",
-      "source": "drive",
-      "title": "Zoo Med Reptivite Reptile Vitamin with D3 (2 oz)",
-      "brand": "Zoo Med",
-      "category": "Reptile",
-      "regularPrice": 13.98,
-      "salePrice": 13.98,
-      "sizeOrSpec": "2 oz (56 g)",
-      "highlights": [
-        "Complete vitamin and mineral support with Vitamin D3",
-        "Ultrafine super-stick formula coats food easily",
-        "Supports calcium metabolism, strong bones, and immune health",
-        "Ideal for all reptiles and amphibians"
-      ],
-      "imageUrl": "/assets/products/drive-zoo-med-reptivite-with-d3-2oz.png"
     },
     {
       "id": "custom-1798658990666",
