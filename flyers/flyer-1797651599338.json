@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:07:36.953Z",
+  "updatedAt": "2026-12-31T05:10:30.960Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,7 +11,7 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "dynamic-circular",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
@@ -25,39 +25,6 @@
       "salePrice": 40.49,
       "sizeOrSpec": "",
       "imageUrl": "/assets/products/shopify-8975192260902.png"
-    },
-    {
-      "id": "shopify-8975189311782",
-      "source": "shopify",
-      "title": "- SeaPora Betta 1 Gal Tank 2 Place (8x4.75x8.25)",
-      "brand": "Central Pet Inc.",
-      "category": "Aquatic",
-      "regularPrice": 34.99,
-      "salePrice": 31.49,
-      "sizeOrSpec": "",
-      "imageUrl": "/assets/products/shopify-8975189311782.png"
-    },
-    {
-      "id": "shopify-8963526721830",
-      "source": "shopify",
-      "title": "-Aqueon BettaBow LED SmartClean Aquarium 2.5GAL",
-      "brand": "Aqueon",
-      "category": "Aquatic",
-      "regularPrice": 79.99,
-      "salePrice": 71.99,
-      "sizeOrSpec": "White",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/73938_2.jpg?v=1706472651"
-    },
-    {
-      "id": "shopify-8888704860454",
-      "source": "shopify",
-      "title": "Marina Betta Decorative Marbles, Clear 50 pieces",
-      "brand": "Marina",
-      "category": "Aquatic",
-      "regularPrice": 3.49,
-      "salePrice": 3.14,
-      "sizeOrSpec": "",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/12709_MA_BetGlasBeaWhite_PKGF_NA.jpg?v=1701797248"
     },
     {
       "id": "shopify-8899552936230",
