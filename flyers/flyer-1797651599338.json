@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:03:57.891Z",
+  "updatedAt": "2026-12-31T05:04:07.239Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -91,23 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-central-pet-medium-large-bird-cage",
-      "source": "drive",
-      "title": "Medium/Large Bird Cage",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 449.99,
-      "salePrice": 249.99,
-      "sizeOrSpec": "Medium/Large",
-      "highlights": [
-        "Spacious interior for finches, canaries, and small birds",
-        "Sturdy wire construction with secure latches",
-        "Removable tray and grate for quick cleanup",
-        "Includes perches and feeders for everyday use"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-medium-large-bird-cage.png"
     },
     {
       "id": "drive-central-pet-small-bird-cage-multi-perch",
