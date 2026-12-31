@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:04:54.159Z",
+  "updatedAt": "2026-12-31T05:06:06.454Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -91,23 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-central-pet-small-bird-cage-multi-perch",
-      "source": "drive",
-      "title": "Small Bird Cage with Multiple Perches",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 129.99,
-      "salePrice": 59.99,
-      "sizeOrSpec": "Small Birds",
-      "highlights": [
-        "Spacious design with multiple perches for active birds",
-        "Sturdy wire construction with secure latches",
-        "Pull-out tray for quick and easy cleaning",
-        "Perfect for finches, canaries, and small birds"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-small-bird-cage-multi-perch.png"
     },
     {
       "id": "drive-central-pet-arched-top-small-bird-cage",
