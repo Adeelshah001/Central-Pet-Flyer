@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:03:50.575Z",
+  "updatedAt": "2026-12-31T05:03:57.891Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -380,16 +380,6 @@
         "USDA Certified biobased and non-toxic around people and pets"
       ],
       "imageUrl": "/assets/products/drive-urine-off-dog-puppy-formula-473ml.png"
-    },
-    {
-      "id": "custom-1797653016968",
-      "source": "custom",
-      "title": "Bearded Dragon Starter Kit",
-      "brand": "Central Pet",
-      "category": "Reptile",
-      "regularPrice": 599.99,
-      "salePrice": 299.99,
-      "sizeOrSpec": "Large"
     },
     {
       "id": "drive-zoo-med-reptivite-with-d3-2oz",
