@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
-  "name": "New Year's Sale — jan 1st to jan 31",
-  "updatedAt": "2026-12-31T05:15:10.513Z",
+  "name": "New Year's Sale — Jan 1st to jan 31",
+  "updatedAt": "2026-12-31T05:15:18.042Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -9,7 +9,7 @@
   "customTitle": "",
   "wordArtStyleId": "classic-blue",
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
-  "dateRange": "jan 1st to jan 31",
+  "dateRange": "Jan 1st to jan 31",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
   "layoutId": "mega-grid",
   "orientation": "portrait",
