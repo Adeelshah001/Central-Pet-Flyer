@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:10:30.960Z",
+  "updatedAt": "2026-12-31T05:10:38.239Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -25,39 +25,6 @@
       "salePrice": 40.49,
       "sizeOrSpec": "",
       "imageUrl": "/assets/products/shopify-8975192260902.png"
-    },
-    {
-      "id": "shopify-8899552936230",
-      "source": "shopify",
-      "title": "Fluval Betta Bloodworms 5g (0.18oz)",
-      "brand": "Fluval",
-      "category": "Aquatic",
-      "regularPrice": 5.99,
-      "salePrice": 5.39,
-      "sizeOrSpec": "",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/14840_pacaking.webp?v=1702057230"
-    },
-    {
-      "id": "shopify-8888633295142",
-      "source": "shopify",
-      "title": "Nutrafin Bug Bites Betta Formula 30g (1oz) tin",
-      "brand": "Nutrafin",
-      "category": "Aquatic",
-      "regularPrice": 4.49,
-      "salePrice": 4.04,
-      "sizeOrSpec": "",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Nutrafin-A6348-BugBitesBettaFormula-7F-Canada.jpg?v=1701441696"
-    },
-    {
-      "id": "shopify-8883624509734",
-      "source": "shopify",
-      "title": "Marina Betta Shaker Pellets - 2.5 g (0.09 oz)",
-      "brand": "Marina",
-      "category": "Aquatic",
-      "regularPrice": 3.49,
-      "salePrice": 3.14,
-      "sizeOrSpec": "",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
     },
     {
       "id": "custom-1798658990666",
