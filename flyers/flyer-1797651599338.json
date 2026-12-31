@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:06:15.710Z",
+  "updatedAt": "2026-12-31T05:06:23.770Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -11,7 +11,7 @@
   "subtitle": "Ring in the New Year with Huge Pet Savings!",
   "dateRange": "",
   "promoNote": "Prices in CAD. While supplies last. In-store & local pickup. Central Pet Inc.",
-  "layoutId": "mega-grid",
+  "layoutId": "blowout-circular",
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
@@ -91,57 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-marina-aquarium-light-bulb-blue-25w",
-      "source": "drive",
-      "title": "Marina Aquarium Light Bulb Blue 25W",
-      "brand": "Marina",
-      "category": "Aquatic",
-      "regularPrice": 3.98,
-      "salePrice": 0.99,
-      "sizeOrSpec": "25W, Standard Base, 1 Bulb",
-      "highlights": [
-        "Brilliant blue light highlights the natural colors of fish and decor",
-        "Simulates natural underwater environments",
-        "Reliable, long-lasting aquarium illumination",
-        "Ideal for both freshwater and marine aquariums"
-      ],
-      "imageUrl": "/assets/products/drive-marina-aquarium-light-bulb-blue-25w.png"
-    },
-    {
-      "id": "drive-central-pet-classic-bird-cage",
-      "source": "drive",
-      "title": "Classic Bird Cage",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 59.98,
-      "salePrice": 53.98,
-      "sizeOrSpec": "Small Birds",
-      "highlights": [
-        "Ideal for parakeets, cockatiels, lovebirds, and similar birds",
-        "Includes sturdy wooden perch for resting and exercise",
-        "Pull-out bottom tray for quick, hassle-free cleaning",
-        "Strong wire construction for everyday safety and durability"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-classic-bird-cage.png"
-    },
-    {
-      "id": "drive-central-pet-premium-bird-cage-spacious",
-      "source": "drive",
-      "title": "Premium Bird Cage (Spacious Home)",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 499.98,
-      "salePrice": 449.98,
-      "sizeOrSpec": "Parakeets, Cockatiels & Lovebirds",
-      "highlights": [
-        "Ample interior room to move, stretch, and play",
-        "Large front door with secure latches for easy access",
-        "Multiple wooden perches placed for resting and exercise",
-        "Pull-out bottom tray makes cleaning quick and easy"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-spacious.png"
     },
     {
       "id": "drive-exo-terra-analog-thermometer-pt2465",
