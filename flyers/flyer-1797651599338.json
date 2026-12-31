@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:06:06.454Z",
+  "updatedAt": "2026-12-31T05:06:15.710Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -93,40 +93,6 @@
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
     },
     {
-      "id": "drive-central-pet-arched-top-small-bird-cage",
-      "source": "drive",
-      "title": "Arched Top Small Bird Cage",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 99.99,
-      "salePrice": 89.99,
-      "sizeOrSpec": "Small Birds",
-      "highlights": [
-        "Arched top design gives small birds a cozy, secure space",
-        "Sturdy wire construction with secure latches",
-        "Removable tray and feeders for quick cleanup",
-        "Ideal for finches, canaries, budgies, and small birds"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-arched-top-small-bird-cage.png"
-    },
-    {
-      "id": "drive-central-pet-premium-bird-cage-with-stand-cage",
-      "source": "drive",
-      "title": "Premium Bird Cage (Cage Only)",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 159.98,
-      "salePrice": 143.98,
-      "sizeOrSpec": "Cage Only (Matching Stand Sold Separately)",
-      "highlights": [
-        "Generous interior space for birds to move, stretch, and play",
-        "Strong wire construction built to last",
-        "Large front door with secure latch for easy feeding and cleaning",
-        "Pull-out tray and food cups for hassle-free maintenance"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-with-stand-cage.png"
-    },
-    {
       "id": "drive-marina-aquarium-light-bulb-blue-25w",
       "source": "drive",
       "title": "Marina Aquarium Light Bulb Blue 25W",
@@ -142,57 +108,6 @@
         "Ideal for both freshwater and marine aquariums"
       ],
       "imageUrl": "/assets/products/drive-marina-aquarium-light-bulb-blue-25w.png"
-    },
-    {
-      "id": "drive-central-pet-spacious-comfy-bird-cage-stand",
-      "source": "drive",
-      "title": "Bird Cage Metal Stand with Locking Wheels",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 239.96,
-      "salePrice": 215.96,
-      "sizeOrSpec": "Stand Only (Sold Separately)",
-      "highlights": [
-        "Sturdy metal stand provides stable height for your bird cage",
-        "Locking wheels for easy movement and secure placement",
-        "Pairs with the Spacious & Comfy Bird Cage",
-        "75% off limited-time in-store offer"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-spacious-comfy-bird-cage-stand.png"
-    },
-    {
-      "id": "drive-central-pet-spacious-comfy-bird-cage",
-      "source": "drive",
-      "title": "Spacious & Comfy Bird Cage (Cage Only)",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 449.99,
-      "salePrice": 249.99,
-      "sizeOrSpec": "Cage Only (Sold Separately)",
-      "highlights": [
-        "Spacious wire cage with plenty of room to move and stretch",
-        "Deep pull-out tray for quick and easy cleaning",
-        "Sturdy wire construction with secure latches",
-        "75% off limited-time in-store offer"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-spacious-comfy-bird-cage.png"
-    },
-    {
-      "id": "drive-central-pet-premium-bird-cage-stand",
-      "source": "drive",
-      "title": "Premium Bird Cage Stand",
-      "brand": "Central Pet",
-      "category": "Bird",
-      "regularPrice": 89.98,
-      "salePrice": 44.99,
-      "sizeOrSpec": "Stand Only",
-      "highlights": [
-        "Sturdy stand built for long-lasting support",
-        "Designed to pair with the Central Pet Premium Bird Cage",
-        "Elevates cage for convenient feeding and viewing",
-        "50% off in-store special offer"
-      ],
-      "imageUrl": "/assets/products/drive-central-pet-premium-bird-cage-stand.png"
     },
     {
       "id": "drive-central-pet-classic-bird-cage",
