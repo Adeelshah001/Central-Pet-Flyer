@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:10:58.700Z",
+  "updatedAt": "2026-12-31T05:11:01.382Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -15,17 +15,6 @@
   "orientation": "portrait",
   "logoVariant": "full",
   "items": [
-    {
-      "id": "shopify-8975192260902",
-      "source": "shopify",
-      "title": "- SeaPora Betta 1.5 Gal Tank 3 Place (12x6x6)",
-      "brand": "Central Pet Inc.",
-      "category": "Aquatic",
-      "regularPrice": 44.99,
-      "salePrice": 40.49,
-      "sizeOrSpec": "",
-      "imageUrl": "/assets/products/shopify-8975192260902.png"
-    },
     {
       "id": "custom-1798658990666",
       "source": "custom",
