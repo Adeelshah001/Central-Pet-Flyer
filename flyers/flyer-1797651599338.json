@@ -1,7 +1,7 @@
 {
   "id": "flyer-1797651599338",
   "name": "New Year's Sale — Dec 18, 2026 • 11:23 p.m.",
-  "updatedAt": "2026-12-31T05:06:38.157Z",
+  "updatedAt": "2026-12-31T05:06:44.435Z",
   "updatedBy": "qasimshah",
   "eventMode": "preset",
   "presetId": "new-years",
@@ -91,40 +91,6 @@
       "salePrice": 3.14,
       "sizeOrSpec": "",
       "imageUrl": "https://cdn.shopify.com/s/files/1/0827/2134/1734/files/Marina-A6679-BettaShaker-Pellets-3F-Canada.jpg?v=1701087559"
-    },
-    {
-      "id": "drive-tetra-whisper-filter-cartridge-large-3-pack",
-      "source": "drive",
-      "title": "Tetra Whisper Large Filter Cartridges",
-      "brand": "Tetra",
-      "category": "Aquatic",
-      "regularPrice": 23.98,
-      "salePrice": 21.58,
-      "sizeOrSpec": "Large, 3-Pack",
-      "highlights": [
-        "Removes odor and discoloration for clean, clear tank water",
-        "Ready to use right out of the package with no rinsing needed",
-        "Replaces Tetra Whisper Large filter cartridges",
-        "Easy monthly replacement for healthier aquariums"
-      ],
-      "imageUrl": "/assets/products/drive-tetra-whisper-filter-cartridge-large-3-pack.png"
-    },
-    {
-      "id": "drive-urine-off-dog-puppy-formula-473ml",
-      "source": "drive",
-      "title": "Urine Off Dog & Puppy Formula Stain & Odour Remover",
-      "brand": "Urine Off",
-      "category": "Dog",
-      "regularPrice": 9.98,
-      "salePrice": 8.98,
-      "sizeOrSpec": "473 mL (16 oz)",
-      "highlights": [
-        "Veterinarian-recommended formula breaks down old and new urine stains",
-        "Helps speed up puppy house training",
-        "Carpet injector cap penetrates deep into fibers",
-        "USDA Certified biobased and non-toxic around people and pets"
-      ],
-      "imageUrl": "/assets/products/drive-urine-off-dog-puppy-formula-473ml.png"
     },
     {
       "id": "drive-zoo-med-reptivite-with-d3-2oz",
